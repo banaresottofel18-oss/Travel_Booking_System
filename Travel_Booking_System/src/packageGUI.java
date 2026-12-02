@@ -53,7 +53,7 @@ public class packageGUI extends JFrame implements ActionListener {
         add(toBox);
 
         btnSearch = new JButton("Search");
-        btnSearch.setBounds(430, 155,100, 30);
+        btnSearch.setBounds(430, 170,100, 30);
         btnSearch.addActionListener(this);
         add(btnSearch);
 
