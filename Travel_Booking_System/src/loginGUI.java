@@ -83,7 +83,7 @@ public class loginGUI extends JFrame implements ActionListener {
         noacc.setBounds(200, 260, 150, 25);
         noacc.setFont(noacc.getFont().deriveFont(12.0f));
         add(noacc);
-        
+        Design.apply(this);
         
       }
       
