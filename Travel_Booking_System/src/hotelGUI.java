@@ -16,7 +16,8 @@ import javax.swing.table.DefaultTableModel;
 public class hotelGUI extends JFrame implements ActionListener {
 
     private JLabel title, locationLabel, checkInLabel, checkOutLabel, guestsLabel;
-    private JTextField txtLocation, txtCheckIn, txtCheckOut;
+    private JComboBox<String> cmbLocation;
+    private JTextField txtCheckIn, txtCheckOut;
     private JSpinner spnGuests;
     private JButton btnSearch, btnBookHotel, btnBack, btnClear, btnRefresh;
     private DefaultTableModel Model;
@@ -44,14 +45,18 @@ public class hotelGUI extends JFrame implements ActionListener {
         title = new JLabel("Find and Book Hotels");
         title.setBounds(355, 30, 350, 45);
         title.setFont(new Font("Arial", Font.BOLD, 25));
+        add(title);
 
         locationLabel = new JLabel("Location:");
         locationLabel.setBounds(50, 140, 100, 30);
         add(locationLabel);
 
-        txtLocation = new JTextField();
-        txtLocation.setBounds(155, 140, 300, 32);
-        add(txtLocation);
+        cmbLocation = new JComboBox<>();
+        cmbLocation.setBounds(155, 140, 300, 32);
+        cmbLocation.setMaximumRowCount(8);
+        add(cmbLocation);
+
+        loadLocations();
 
         checkInLabel = new JLabel("Check-in Date (YYYY-MM-DD):");
         checkInLabel.setBounds(50, 190, 210, 30);
@@ -143,18 +148,72 @@ public class hotelGUI extends JFrame implements ActionListener {
         button.setFont(new Font("Arial", Font.BOLD, 13));
     }
 
+    private void loadLocations() {
+
+        Object selectedLocation = cmbLocation.getSelectedItem();
+        String previousLocation = selectedLocation == null
+                ? null : selectedLocation.toString();
+
+        cmbLocation.removeAllItems();
+
+        String sql = "SELECT DISTINCT Location FROM hotelsdb "
+                + "WHERE Location IS NOT NULL AND TRIM(Location) <> '' "
+                + "ORDER BY Location ASC";
+
+        try (Connection conn = MysqlConnect.ConnectDB()) {
+
+            if (conn == null) {
+                return;
+            }
+
+            try (PreparedStatement pst = conn.prepareStatement(sql);
+                    ResultSet rs = pst.executeQuery()) {
+
+                while (rs.next()) {
+                    cmbLocation.addItem(rs.getString("Location"));
+                }
+            }
+
+            // Keep the previous choice if it is still available.
+            if (previousLocation != null) {
+                cmbLocation.setSelectedItem(previousLocation);
+            } else {
+                // Do not automatically select the first location.
+                cmbLocation.setSelectedIndex(-1);
+            }
+
+        } catch (SQLException ex) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Could not load hotel locations: " + ex.getMessage(),
+                    "Database Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
     private boolean validateStayDetails() {
 
-        String location = txtLocation.getText().trim();
         String checkInText = txtCheckIn.getText().trim();
         String checkOutText = txtCheckOut.getText().trim();
 
-        if (location.isEmpty() || checkInText.isEmpty()
-                || checkOutText.isEmpty()) {
+        if (cmbLocation.getItemCount() == 0) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "There are no hotel locations available yet. Please try again after the admin adds a hotel.",
+                    "No Locations Available",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+            return false;
+        }
+
+        if (cmbLocation.getSelectedItem() == null
+                || checkInText.isEmpty() || checkOutText.isEmpty()) {
 
             String missing = "Please complete all stay details:\n";
 
-            if (location.isEmpty()) {
+            if (cmbLocation.getSelectedItem() == null) {
                 missing += "- Location\n";
             }
 
@@ -192,7 +251,6 @@ public class hotelGUI extends JFrame implements ActionListener {
             return false;
         }
 
-        // Check-in must not be in the past
         if (searchedCheckIn.isBefore(LocalDate.now())) {
 
             JOptionPane.showMessageDialog(
@@ -205,7 +263,6 @@ public class hotelGUI extends JFrame implements ActionListener {
             return false;
         }
 
-        // Check-out must be later than check-in
         if (!searchedCheckOut.isAfter(searchedCheckIn)) {
 
             JOptionPane.showMessageDialog(
@@ -230,12 +287,16 @@ public class hotelGUI extends JFrame implements ActionListener {
 
         Model.setRowCount(0);
 
+        loadLocations();
+
         if (!validateStayDetails()) {
             return;
         }
 
+        String selectedLocation = cmbLocation.getSelectedItem().toString();
+
         String sql = "SELECT HotelId, Name, Location, Rating, PricePerNight "
-                + "FROM hotelsdb WHERE Location LIKE ? ORDER BY PricePerNight ASC";
+                + "FROM hotelsdb WHERE Location = ? ORDER BY PricePerNight ASC";
 
         try (Connection conn = MysqlConnect.ConnectDB()) {
 
@@ -245,10 +306,7 @@ public class hotelGUI extends JFrame implements ActionListener {
 
             try (PreparedStatement pst = conn.prepareStatement(sql)) {
 
-                pst.setString(
-                        1,
-                        "%" + txtLocation.getText().trim() + "%"
-                );
+                pst.setString(1, selectedLocation);
 
                 try (ResultSet rs = pst.executeQuery()) {
 
@@ -271,7 +329,7 @@ public class hotelGUI extends JFrame implements ActionListener {
                 JOptionPane.showMessageDialog(
                         this,
                         "No hotels were found in "
-                        + txtLocation.getText().trim() + ".",
+                        + selectedLocation + ".",
                         "No Hotels Found",
                         JOptionPane.INFORMATION_MESSAGE
                 );
@@ -290,7 +348,7 @@ public class hotelGUI extends JFrame implements ActionListener {
 
     private void clearDetails() {
 
-        if (txtLocation.getText().trim().isEmpty()
+        if (cmbLocation.getSelectedItem() == null
                 && txtCheckIn.getText().trim().isEmpty()
                 && txtCheckOut.getText().trim().isEmpty()
                 && (int) spnGuests.getValue() == 1
@@ -306,7 +364,7 @@ public class hotelGUI extends JFrame implements ActionListener {
             return;
         }
 
-        txtLocation.setText("");
+        cmbLocation.setSelectedIndex(-1);
         txtCheckIn.setText("");
         txtCheckOut.setText("");
         spnGuests.setValue(1);
@@ -314,7 +372,7 @@ public class hotelGUI extends JFrame implements ActionListener {
         Model.setRowCount(0);
         Table.clearSelection();
 
-        txtLocation.requestFocus();
+        cmbLocation.requestFocus();
     }
 
     private void bookSelectedHotel() {
@@ -347,7 +405,6 @@ public class hotelGUI extends JFrame implements ActionListener {
         double pricePerNight = Double.parseDouble(
                 Model.getValueAt(selectedRow, 4).toString().replace(",", ""));
 
-        // Calculate total price
         double totalPrice = pricePerNight * searchedNights;
 
         String summary = "Hotel: " + hotelName
