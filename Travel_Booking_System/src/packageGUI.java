@@ -87,7 +87,6 @@ public class packageGUI extends JFrame implements ActionListener {
         add(btnBookPackage);
 
         loadCities();
-        loadPackages(null, null);
     }
 
     private void loadCities() {
@@ -162,10 +161,6 @@ public class packageGUI extends JFrame implements ActionListener {
                 Model.addRow(new Object[]{p.getName(), p.getOrigin(),
                     p.getDestination(), String.format("%,.2f", p.getPrice()), p.getFeatures()});
             }
-            if (show.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "No packages match your search criteria.",
-                        "No Results", JOptionPane.INFORMATION_MESSAGE);
-            }
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this, "Could not load packages: " + ex.getMessage(),
                     "Database error", JOptionPane.ERROR_MESSAGE);
@@ -175,12 +170,18 @@ public class packageGUI extends JFrame implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == btnSearch) {
-            String origin = fromBox.getSelectedItem() == null ? ALL : fromBox.getSelectedItem().toString();
-            String destination = toBox.getSelectedItem() == null ? ALL : toBox.getSelectedItem().toString();
+         String origin = fromBox.getSelectedItem() == null ? ALL : fromBox.getSelectedItem().toString();
+         String destination = toBox.getSelectedItem() == null ? ALL : toBox.getSelectedItem().toString();
 
-            loadPackages(ALL.equals(origin) ? null : origin,
-                    ALL.equals(destination) ? null : destination);
+         loadPackages(ALL.equals(origin) ? null : origin,
+            ALL.equals(destination) ? null : destination);
 
+         if (show.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                "No packages match your search criteria.",
+                "No Results",
+                JOptionPane.INFORMATION_MESSAGE);
+    }
         } else if (e.getSource() == btnBookPackage) {
             bookPackage();
         } else if (e.getSource() == btnBack) {

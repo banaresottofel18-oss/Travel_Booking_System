@@ -138,11 +138,10 @@ public class dashboardGUI extends JFrame implements ActionListener {
             new AddPackageGUI(userSes).setVisible(true);
             dispose();
         }
-        // Add Hotel: tanggalin ang comment kapag may addHotelGUI ka na
-        // else if (e.getSource() == btnah) {
-        //     new addHotelGUI(userSes).setVisible(true);
-        //     dispose();
-        // }
+         else if (e.getSource() == btnah) {
+            new addHotelGUI(userSes).setVisible(true);
+             dispose();
+        }
         else if (e.getSource() == btnlogout) {
             int answer = JOptionPane.showConfirmDialog(this,
                     "Are you sure you want to log out?",
