@@ -248,9 +248,25 @@ public class packageGUI extends JFrame implements ActionListener {
             pst.executeUpdate();
 
             ResultSet keys = pst.getGeneratedKeys();
+
             if (keys.next()) {
-                booking.setBookingId(keys.getInt(1));
+             booking.setBookingId(keys.getInt(1));
             }
+
+            String dateSql = "SELECT booking_date FROM bookings WHERE booking_id = ?";
+            PreparedStatement datePst = conn.prepareStatement(dateSql);
+            datePst.setInt(1, booking.getBookingId());
+
+            ResultSet dateRs = datePst.executeQuery();
+
+            if (dateRs.next()) {
+              booking.setBookingDate(dateRs.getTimestamp("booking_date").toString());
+            }
+
+            dateRs.close();
+            datePst.close();
+            keys.close();
+            pst.close();
             conn.close();
 
             JOptionPane.showMessageDialog(this, "Package booked!\n\n" + new Invoice(booking).generateInvoice(),

@@ -62,6 +62,9 @@ public class Booking {
     public double getTotalPrice() { return totalPrice; }
     public String getDescription() { return description; }
     public String getBookingDate() { return bookingDate; }
+    public void setBookingDate(String bookingDate) {
+    this.bookingDate = bookingDate;
+}
     
     public String getType() {
     if (packageId != null && !packageId.isEmpty()) {
