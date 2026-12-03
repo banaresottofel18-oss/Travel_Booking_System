@@ -1,6 +1,4 @@
-/**
- * Represents a hotel stored in the hotelsdb table.
- */
+
 public class Hotel {
 
     private String hotelId;
