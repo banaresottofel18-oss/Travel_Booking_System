@@ -15,8 +15,8 @@ public class dashboardGUI extends JFrame implements ActionListener {
         setTitle("Travel Booking System");
         setLayout(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1000, 1000);
-
+        setSize (1000,1000);
+        setLocationRelativeTo(null);
         btnf = new JButton("Book Flights");
         btnf.setBounds(280, 430, 190, 55);
         btnf.setFont(new Font("Arial", Font.BOLD, 16));

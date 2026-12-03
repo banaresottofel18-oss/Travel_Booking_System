@@ -35,6 +35,7 @@ public class loginGUI extends JFrame implements ActionListener {
         setLayout(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize (450,450);
+        setLocationRelativeTo(null);
          
         loginform = new JLabel("Log In");
         loginform.setBounds(180, 30, 80, 100);

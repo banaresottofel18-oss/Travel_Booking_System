@@ -48,6 +48,7 @@ public class CreateAccGUI extends JFrame implements ActionListener {
         setLayout(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(450, 450);
+        setLocationRelativeTo(null);
 
         title = new JLabel("Create Account");
         title.setBounds(130, 30, 250, 100);

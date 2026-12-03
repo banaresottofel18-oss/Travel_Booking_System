@@ -30,11 +30,11 @@ public class packageGUI extends JFrame implements ActionListener {
         setLayout(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1000, 1000);
-
-        packages = new JLabel("Packages");
-        packages.setBounds(430, 30, 200, 40);
-        packages.setFont(packages.getFont().deriveFont(25.0f));
-        add(packages);
+        setLocationRelativeTo(null);
+        
+        Package = new JLabel("Package");
+        Package.setBounds(430, 40, 150, 50);
+        add(Package);
 
         from = new JLabel("From:");
         from.setBounds(80, 110, 50, 25);
