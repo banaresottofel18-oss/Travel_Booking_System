@@ -8,7 +8,7 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
  
     private JLabel history, flights, hotels, packages;
     private JPanel flightPanel, hotelPanel, packagePanel;
-    private JButton btnback, btnview, btnitinerary, btnupdate;
+    private JButton btnback, btnview, btnitinerary, btndel, btnupdate;
     private DefaultListModel<String> flightModel;
     private DefaultListModel<String> hotelModel;
     private DefaultListModel<String> packageModel;
@@ -80,8 +80,12 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
         btnitinerary.setBounds(520, 720, 150, 40);
         add(btnitinerary);
         
+        btndel = new JButton("delete");
+        btndel.setBounds(320, 720, 150, 40);
+        add(btndel);
+        
         btnupdate = new JButton("update");
-        btnupdate.setBounds(320, 720, 150, 40);
+        btnupdate.setBounds(140, 720, 150, 40);
         add(btnupdate);
         
         flightModel = new DefaultListModel<>();
@@ -109,6 +113,7 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
         btnback.addActionListener(this);
         btnview.addActionListener(this);
         btnitinerary.addActionListener(this);
+        btndel.addActionListener(this);
         btnupdate.addActionListener(this);
         Design.apply(this);
         
@@ -157,8 +162,8 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
         return null;
     }
 
-    private void handleUpdate(ActionEvent e) {
-        if (e.getSource() != btnupdate) return;
+    private void handleDeleteUpdate(ActionEvent e) {
+        if (e.getSource() != btndel && e.getSource() != btnupdate) return;
 
         if (bookings.isEmpty()) {
             JOptionPane.showMessageDialog(this, "You don't have any booking records yet.");
@@ -171,27 +176,41 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
             return;
         }
 
-        String newDesc = (String) JOptionPane.showInputDialog(this,
-                "Edit booking description:", "Update Booking",
-                JOptionPane.PLAIN_MESSAGE, null, null, selected.getDescription());
-        if (newDesc == null) return;
-        newDesc = newDesc.trim();
-        if (newDesc.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Description cannot be empty.");
-            return;
-        }
+        if (e.getSource() == btndel) {
+            int confirm = JOptionPane.showConfirmDialog(this,
+                    "Delete booking #" + selected.getBookingId() + "?",
+                    "Confirm Delete", JOptionPane.YES_NO_OPTION);
+            if (confirm != JOptionPane.YES_OPTION) return;
 
-        if (bookingHistory.updateDescription(selected.getBookingId(), userSes, newDesc)) {
-            refreshLists();
-            JOptionPane.showMessageDialog(this, "Booking updated.");
+            if (bookingHistory.deleteBooking(selected.getBookingId(), userSes)) {
+                refreshLists();
+                JOptionPane.showMessageDialog(this, "Booking deleted.");
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to delete booking.");
+            }
         } else {
-            JOptionPane.showMessageDialog(this, "Failed to update booking.");
+            String newDesc = (String) JOptionPane.showInputDialog(this,
+                    "Edit booking description:", "Update Booking",
+                    JOptionPane.PLAIN_MESSAGE, null, null, selected.getDescription());
+            if (newDesc == null) return;
+            newDesc = newDesc.trim();
+            if (newDesc.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Description cannot be empty.");
+                return;
+            }
+
+            if (bookingHistory.updateDescription(selected.getBookingId(), userSes, newDesc)) {
+                refreshLists();
+                JOptionPane.showMessageDialog(this, "Booking updated.");
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to update booking.");
+            }
         }
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        handleUpdate(e);
+        handleDeleteUpdate(e);
     
             if (e.getSource() == btnback) {
             new dashboardGUI(userSes).setVisible(true);

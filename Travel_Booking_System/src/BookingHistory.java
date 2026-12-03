@@ -60,6 +60,21 @@ public class BookingHistory {
         return bookings;
     }
 
+    public boolean deleteBooking(int bookingId, String userId) {
+        String sql = "DELETE FROM bookings WHERE booking_id = ? AND user_id = ?";
+        try (Connection conn = MysqlConnect.ConnectDB()) {
+            if (conn == null) return false;
+            try (PreparedStatement pst = conn.prepareStatement(sql)) {
+                pst.setInt(1, bookingId);
+                pst.setString(2, userId);
+                return pst.executeUpdate() > 0;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     public boolean updateDescription(int bookingId, String userId, String description) {
         String sql = "UPDATE bookings SET description = ? WHERE booking_id = ? AND user_id = ?";
         try (Connection conn = MysqlConnect.ConnectDB()) {
