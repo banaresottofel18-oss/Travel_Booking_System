@@ -90,6 +90,7 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
         
         flightModel = new DefaultListModel<>();
         flightList = new JList<>(flightModel);
+        flightList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         
         JScrollPane flightScroll = new JScrollPane(flightList);
         flightScroll.setBounds(10, 25, 250, 460);
@@ -98,6 +99,7 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
         
         hotelModel = new DefaultListModel<>();
         hotelList = new JList<>(hotelModel);
+        hotelList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
        
         JScrollPane hotelScroll = new JScrollPane(hotelList);
         hotelScroll.setBounds(10, 25, 250, 460);
@@ -105,6 +107,7 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
         
         packageModel = new DefaultListModel<>();
         packageList = new JList<>(packageModel);
+        packageList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         
         JScrollPane packageScroll = new JScrollPane(packageList);
         packageScroll.setBounds(10, 25, 250, 460);
@@ -115,11 +118,33 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
         btnitinerary.addActionListener(this);
         btndel.addActionListener(this);
         btnupdate.addActionListener(this);
+        setupListSelection();
         Design.apply(this);
-        
         refreshLists();
     }
+    private void setupListSelection() {
 
+    flightList.addListSelectionListener(e -> {
+        if (!e.getValueIsAdjusting() && flightList.getSelectedValue() != null) {
+            hotelList.clearSelection();
+            packageList.clearSelection();
+        }
+    });
+
+    hotelList.addListSelectionListener(e -> {
+        if (!e.getValueIsAdjusting() && hotelList.getSelectedValue() != null) {
+            flightList.clearSelection();
+            packageList.clearSelection();
+        }
+    });
+
+    packageList.addListSelectionListener(e -> {
+        if (!e.getValueIsAdjusting() && packageList.getSelectedValue() != null) {
+            flightList.clearSelection();
+            hotelList.clearSelection();
+        }
+    });
+}   
     private String formatBooking(Booking booking) {
         return "#" + booking.getBookingId()
             + " | " + booking.getDescription()
