@@ -114,7 +114,6 @@ public class dashboardGUI extends JFrame implements ActionListener {
         footer.setFont(new Font("Arial", Font.PLAIN, 14));
         footer.setHorizontalAlignment(JLabel.CENTER);
         add(footer);
-        Design.apply(this);
         
     }
     @Override
@@ -142,8 +141,10 @@ public void actionPerformed(ActionEvent e) {
    else if (e.getSource() == btnaf) {
             new addFlightGUI(userSes).setVisible(true);
             dispose();
-    
-   
+    }
+   else if (e.getSource() == btnah) {
+            new addHotelGUI(userSes).setVisible(true);
+            dispose();
     }
    else if (e.getSource() == btnlogout) {
             int answer = JOptionPane.showConfirmDialog(this, "Are you sure you want to log out?",
