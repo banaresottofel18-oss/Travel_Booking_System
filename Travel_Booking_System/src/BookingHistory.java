@@ -59,4 +59,20 @@ public class BookingHistory {
 
         return bookings;
     }
+
+    public boolean updateDescription(int bookingId, String userId, String description) {
+        String sql = "UPDATE bookings SET description = ? WHERE booking_id = ? AND user_id = ?";
+        try (Connection conn = MysqlConnect.ConnectDB()) {
+            if (conn == null) return false;
+            try (PreparedStatement pst = conn.prepareStatement(sql)) {
+                pst.setString(1, description);
+                pst.setInt(2, bookingId);
+                pst.setString(3, userId);
+                return pst.executeUpdate() > 0;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 }

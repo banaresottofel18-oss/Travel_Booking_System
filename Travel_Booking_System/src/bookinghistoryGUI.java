@@ -8,7 +8,7 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
  
     private JLabel history, flights, hotels, packages;
     private JPanel flightPanel, hotelPanel, packagePanel;
-    private JButton btnback, btnview, btnitinerary, btndel, btnupdate;
+    private JButton btnback, btnview, btnitinerary, btnupdate;
     private DefaultListModel<String> flightModel;
     private DefaultListModel<String> hotelModel;
     private DefaultListModel<String> packageModel;
@@ -80,9 +80,9 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
         btnitinerary.setBounds(520, 720, 150, 40);
         add(btnitinerary);
         
-        btndel = new JButton("delete");
-        btndel.setBounds(320, 720, 150, 40);
-        add(btndel);
+        btnupdate = new JButton("update");
+        btnupdate.setBounds(320, 720, 150, 40);
+        add(btnupdate);
         
         flightModel = new DefaultListModel<>();
         flightList = new JList<>(flightModel);
@@ -109,8 +109,25 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
         btnback.addActionListener(this);
         btnview.addActionListener(this);
         btnitinerary.addActionListener(this);
+        btnupdate.addActionListener(this);
         Design.apply(this);
         
+        refreshLists();
+    }
+
+    private String formatBooking(Booking booking) {
+        return "#" + booking.getBookingId()
+            + " | " + booking.getDescription()
+            + " | Price: " + booking.getTotalPrice()
+            + " | Date: " + booking.getBookingDate();
+    }
+
+    private void refreshLists() {
+        bookings = bookingHistory.getBookings(userSes);
+        flightModel.clear();
+        hotelModel.clear();
+        packageModel.clear();
+
         for (Booking booking : bookings) {
 
         String bookingInfo = "#" + booking.getBookingId()
@@ -125,13 +142,56 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
         } else if (booking.getFlightId() != null && !booking.getFlightId().isEmpty()) {
         flightModel.addElement(bookingInfo);
     }
+        }
+    }
 
-}
-                
-}
+    private Booking getSelectedBooking() {
+        String selectedValue = flightList.getSelectedValue();
+        if (selectedValue == null) selectedValue = hotelList.getSelectedValue();
+        if (selectedValue == null) selectedValue = packageList.getSelectedValue();
+        if (selectedValue == null) return null;
+
+        for (Booking booking : bookings) {
+            if (formatBooking(booking).equals(selectedValue)) return booking;
+        }
+        return null;
+    }
+
+    private void handleUpdate(ActionEvent e) {
+        if (e.getSource() != btnupdate) return;
+
+        if (bookings.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "You don't have any booking records yet.");
+            return;
+        }
+
+        Booking selected = getSelectedBooking();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Please select a booking first.");
+            return;
+        }
+
+        String newDesc = (String) JOptionPane.showInputDialog(this,
+                "Edit booking description:", "Update Booking",
+                JOptionPane.PLAIN_MESSAGE, null, null, selected.getDescription());
+        if (newDesc == null) return;
+        newDesc = newDesc.trim();
+        if (newDesc.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Description cannot be empty.");
+            return;
+        }
+
+        if (bookingHistory.updateDescription(selected.getBookingId(), userSes, newDesc)) {
+            refreshLists();
+            JOptionPane.showMessageDialog(this, "Booking updated.");
+        } else {
+            JOptionPane.showMessageDialog(this, "Failed to update booking.");
+        }
+    }
 
     @Override
     public void actionPerformed(ActionEvent e) {
+        handleUpdate(e);
     
             if (e.getSource() == btnback) {
             new dashboardGUI(userSes).setVisible(true);
