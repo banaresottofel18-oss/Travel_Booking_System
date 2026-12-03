@@ -112,64 +112,63 @@ public class loginGUI extends JFrame implements ActionListener {
             this.dispose();
             return;
          }
-         if (e.getSource() == btnlogin) {
+        if (e.getSource() == btnlogin) {
 
-        if (conn == null) {
-            JOptionPane.showMessageDialog(
+      if (conn == null) {
+        JOptionPane.showMessageDialog(
                 this, "Database connection failed.");
-            return;
-        }
+        return;
+    }
 
-        String username = txtuser.getText().trim();
-        String password = new String(txtpass.getPassword());
+          String username = txtuser.getText().trim();
+          String password = new String(txtpass.getPassword());
 
-      
-        if (username.isEmpty() || password.isEmpty()) {
-            JOptionPane.showMessageDialog(
+      if (username.isEmpty() || password.isEmpty()) {
+        JOptionPane.showMessageDialog(
                 this, "Please enter your username and password.");
-            return;
+        return;
+    }
+
+     try {
+        CustomerTable customers = new CustomerTable();
+
+        String sql = "SELECT username, password FROM logindb";
+        pst = conn.prepareStatement(sql);
+        rs = pst.executeQuery();
+
+        while (rs.next()) {
+            customers.put(new Customer(
+                    rs.getString("username"),
+                    rs.getString("password")
+            ));
         }
 
-              
-              
-      try {
-           String sql = "SELECT * FROM logindb " +" where username=? AND password =?";
-            pst = conn.prepareStatement(sql);
-            pst.setString(1, txtuser.getText().trim());
-            pst.setString(2, new String(txtpass.getPassword()));
+        Customer customer = customers.get(username);
 
-            rs = pst.executeQuery();
-              
-              if (rs.next()) {
-                JOptionPane.showMessageDialog(this, "Login Successful!");
-                
-                 CustomerTable customers = new CustomerTable();
-                pst = conn.prepareStatement("SELECT username, password FROM logindb");
-                rs = pst.executeQuery();
-                while (rs.next()) {
-                    customers.put(new Customer(rs.getString("username"), rs.getString("password")));
-                }
-                Customer customer = customers.get(username);
-                
-              if (customer != null) {
-                    userSes = customer.getUserId();
-                } else {
-                    userSes = username;
-                }
-                // Open Dashboard
-                dashboardGUI dashboard = new dashboardGUI(userSes);
-                dashboard.setVisible(true);
-                // Close Login Frame
-                this.dispose();
-            } else {
-                JOptionPane.showMessageDialog(
+        if (customer != null && customer.getPassword().equals(password)) {
+
+            userSes = customer.getUserId();
+
+            JOptionPane.showMessageDialog(this, "Login Successful!");
+
+            dashboardGUI dashboard = new dashboardGUI(userSes);
+            dashboard.setVisible(true);
+            this.dispose();
+
+        } else {
+            JOptionPane.showMessageDialog(
                     this, "Incorrect username or password");
-            }
-     }catch (SQLException ex) {
-       JOptionPane.showMessageDialog(this, "Login failed: " + ex.getMessage(),
-                    "Database error", JOptionPane.ERROR_MESSAGE);
-     }
-         }
+        }
+
+        rs.close();
+        pst.close();
+
+    } catch (SQLException ex) {
+        JOptionPane.showMessageDialog(this,
+                "Login failed: " + ex.getMessage(),
+                "Database error", JOptionPane.ERROR_MESSAGE);
+    }
+}
     }
 }
      

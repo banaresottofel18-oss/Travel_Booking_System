@@ -32,10 +32,11 @@ public class flightTree {
 
  
     public void add(Flight flight){
+        if(flight != null){
         root = addRecursive(root, flight);
         size++;
     }
-
+    }
    
     public flightNode addRecursive(flightNode current, Flight flight){
         if(current == null){

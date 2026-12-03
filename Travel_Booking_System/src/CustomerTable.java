@@ -27,8 +27,11 @@ class CustomerTable {
         buckets = new Entry[16];
     }
 
-    private String normalize(String key) {
-        return key.trim().toLowerCase();
+   private String normalize(String key) {
+    if (key == null) {
+        return null;
+    }
+    return key.trim().toLowerCase();
     }
 
     private int indexFor(String key, int length) {
@@ -36,8 +39,13 @@ class CustomerTable {
     }
 
     public void put(Customer customer) {
-        String key = normalize(customer.getUserId());
-        int index = indexFor(key, buckets.length);
+    if (customer == null || customer.getUserId() == null
+            || customer.getUserId().trim().isEmpty()) {
+        return;
+    }
+
+    String key = normalize(customer.getUserId());
+    int index = indexFor(key, buckets.length);
 
         for (Entry e = buckets[index]; e != null; e = e.next) {
             if (e.key.equals(key)) {

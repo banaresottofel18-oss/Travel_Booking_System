@@ -22,11 +22,21 @@ public class PackageSorter {
 
 
     public static int countFeatures(String features) {
-        if (features == null || features.trim().isEmpty()) {
-            return 0;
-        }
-        return features.split("[,;]").length;
+    if (features == null || features.trim().isEmpty()) {
+        return 0;
     }
+
+    String[] items = features.split("[,;]");
+    int count = 0;
+
+    for (String item : items) {
+        if (!item.trim().isEmpty()) {
+            count++;
+        }
+    }
+
+    return count;
+}
 
     
     private static int compare(TravelPackage a, TravelPackage b, String order) {
