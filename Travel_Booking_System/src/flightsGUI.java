@@ -8,6 +8,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Time;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.LinkedList;
 
@@ -22,10 +23,10 @@ import java.util.LinkedList;
  */
 public class flightsGUI extends JFrame implements ActionListener{
     
-    private JLabel flights, from, to, date;
-    private JTextField txtdate;
+    private JLabel flights, from, to, dep;
+    private JTextField txtdep;
     private JButton btnsearch, btnbook, btnback;
-    private JComboBox<String> toBox,fromBox,dateBox;
+    private JComboBox<String> toBox,fromBox;
     private DefaultTableModel Model;
     private JTable Table;
     private JScrollPane Scroll;
@@ -58,9 +59,9 @@ public class flightsGUI extends JFrame implements ActionListener{
         to.setBounds(300, 150, 40, 30);
         add(to);
 
-        date = new JLabel("Date:");
-        date.setBounds(540, 150, 50, 30);
-        add(date);
+        dep = new JLabel("Departure date (YYYY-MM-DD):");
+        dep.setBounds(500, 150, 200, 30);
+        add(dep);
 
   
         fromBox = new JComboBox<>();
@@ -71,21 +72,20 @@ public class flightsGUI extends JFrame implements ActionListener{
         toBox.setBounds(340, 150, 150, 30);
         add(toBox);
 
-        dateBox = new JComboBox<>(new String[]{"Jan - Feb", "March - April", "May - Jun",
-            "Jul - Aug", "Sep - Oct", "Nov - Dec"});
-        dateBox.setBounds(600, 150, 150, 30);
-        add(dateBox);
+        txtdep = new JTextField();
+        txtdep.setBounds(685, 150, 80, 30);
+        add(txtdep);
 
         
         Model = new DefaultTableModel(
-                new String[]{"Flight ID", "Departure", "Arrival", "Price", "Date", "Departs At"}, 0);
+                new String[]{"Flight ID", "Departure", "Arrival", "Price", "Departure Date", "Departs At"}, 0);
         Table = new JTable(Model);
         Scroll = new JScrollPane(Table);
-        Scroll.setBounds(50, 210, 860, 530);
+        Scroll.setBounds(50, 240, 860, 500);
         add(Scroll);
 
         btnsearch = new JButton("Search");
-        btnsearch.setBounds(800, 150, 110, 30);
+        btnsearch.setBounds(770, 150, 140, 30);
         add(btnsearch);
 
         btnbook = new JButton("Book Flights");
@@ -138,7 +138,17 @@ public class flightsGUI extends JFrame implements ActionListener{
 
             String origin = fromBox.getSelectedItem().toString();
             String destination = toBox.getSelectedItem().toString();
-            String period = dateBox.getSelectedItem().toString();
+            String depText = txtdep.getText().trim();
+            LocalDate depDate = null;
+            try {
+                if (!depText.isEmpty()) {
+                    depDate = LocalDate.parse(depText); 
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Departure date must look like 2026-12-25 (YYYY-MM-DD)",
+                        "Error Message", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
 
             if (origin.equalsIgnoreCase(destination)) {
                 JOptionPane.showMessageDialog(this, "Departure and arrival cities must be different.",
@@ -154,12 +164,17 @@ public class flightsGUI extends JFrame implements ActionListener{
                 return;
             }
             try {
-                String sql = "SELECT FlightId, Departure, Arrival, Price, `Date`, DepartureTime "
-                        + "FROM flightsdb WHERE Departure = ? AND Arrival = ? AND `Date` = ?";
+                // a blank date box means "any date"
+                String sql = "SELECT FlightId, Departure, Arrival, Price, DepartureDate, DepartureTime "
+                        + "FROM flightsdb WHERE Departure = ? AND Arrival = ?"
+                        + (depDate != null ? " AND DepartureDate = ?" : "");
                 PreparedStatement pst = conn.prepareStatement(sql);
-                pst.setString(1, origin);
-                pst.setString(2, destination);
-                pst.setString(3, period);
+                int idx = 1;
+                pst.setString(idx++, origin);
+                pst.setString(idx++, destination);
+                if (depDate != null) {
+                    pst.setDate(idx++, java.sql.Date.valueOf(depDate));
+                }
                 ResultSet rs = pst.executeQuery();
 
                
@@ -171,7 +186,8 @@ public class flightsGUI extends JFrame implements ActionListener{
                         time = t.toLocalTime();
                     }
                     tree.add(new Flight(rs.getString("FlightId"), rs.getString("Departure"),
-                            rs.getString("Arrival"), rs.getDouble("Price"), rs.getString("Date"), time));
+                            rs.getString("Arrival"), rs.getDouble("Price"),
+                            rs.getDate("DepartureDate").toLocalDate(), time));
                 }
                 conn.close();
 
@@ -179,7 +195,7 @@ public class flightsGUI extends JFrame implements ActionListener{
 
                 for (Flight f : show) {
                     Model.addRow(new Object[]{f.getFlightId(), f.getDeparture(), f.getArrival(),
-                        String.format("%,.2f", f.getPrice()), f.getDate(), f.getDepartureTimeText()});
+                        String.format("%,.2f", f.getPrice()), f.getDepartureDate().toString(), f.getDepartureTimeText()});
                 }
                 if (show.isEmpty()) {
                     JOptionPane.showMessageDialog(this, "No Available Flights!.");
@@ -208,7 +224,7 @@ public class flightsGUI extends JFrame implements ActionListener{
 
             Booking booking = new Booking(userSes, f.getFlightId(), null, null, f.getPrice(),
                     "Flight " + f.getFlightId() + ": " + f.getDeparture() + " to " + f.getArrival()
-                    + ", " + f.getDate() + ", departs " + f.getDepartureTimeText());
+                    + ", " + f.getDepartureDate() + ", departs " + f.getDepartureTimeText());
 
             Connection conn = MysqlConnect.ConnectDB();
             if (conn == null) {
