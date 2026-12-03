@@ -8,7 +8,7 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
  
     private JLabel history, flights, hotels, packages;
     private JPanel flightPanel, hotelPanel, packagePanel;
-    private JButton btnback, btnview, btnitinerary;
+    private JButton btnback, btnview, btnitinerary, btndel, btnupdate;
     private DefaultListModel<String> flightModel;
     private DefaultListModel<String> hotelModel;
     private DefaultListModel<String> packageModel;
