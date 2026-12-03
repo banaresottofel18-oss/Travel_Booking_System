@@ -104,6 +104,17 @@ public class addFlightGUI extends JFrame implements ActionListener {
         btnadd.addActionListener(this);
         btnback.addActionListener(this);
         Design.apply(this);
+        
+          if (userSes == null || !userSes.equalsIgnoreCase("admin")) {
+        JOptionPane.showMessageDialog(this,
+                "Access denied! Only the admin can add flights.",
+                "Access Denied",
+                JOptionPane.ERROR_MESSAGE);
+        new dashboardGUI(userSes).setVisible(true);
+        dispose();
+        return;
+    }
+        
       
         Connection conn = MysqlConnect.ConnectDB();
         if (conn != null) {
