@@ -80,6 +80,10 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
         btnitinerary.setBounds(520, 720, 150, 40);
         add(btnitinerary);
         
+        btndel = new JButton("delete");
+        btndel.setBounds(320, 720, 150, 40);
+        add(btndel);
+        
         flightModel = new DefaultListModel<>();
         flightList = new JList<>(flightModel);
         
