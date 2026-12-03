@@ -1,5 +1,7 @@
 
 import java.time.LocalTime;
+import java.time.LocalDate;
+
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -15,16 +17,16 @@ public class Flight {
     private String departure;
     private String arrival;
     private double price;
-    private String date;
     private LocalTime departureTime;
+    private LocalDate departureDate;
 
     public Flight(String flightId, String departure, String arrival,
-                  double price, String date, LocalTime departureTime) {
+                  double price, LocalDate departureDate, LocalTime departureTime) {
         this.flightId = flightId;
         this.departure = departure;
         this.arrival = arrival;
         this.price = price;
-        this.date = date;
+        this.departureDate = departureDate;
         this.departureTime = departureTime;
     }
 
@@ -32,7 +34,7 @@ public class Flight {
     public String getDeparture() { return departure; }
     public String getArrival() { return arrival; }
     public double getPrice() { return price; }
-    public String getDate() { return date; }
+    public LocalDate getDepartureDate() { return departureDate; }
     public LocalTime getDepartureTime() { return departureTime; }
 
     public String getDepartureTimeText() {
@@ -42,7 +44,7 @@ public class Flight {
     @Override
     public String toString() {
         return flightId + " " + departure + " -> " + arrival
-                + " (" + date + ", " + getDepartureTimeText() + ")";
+                + " (" + departureDate + ", " + getDepartureTimeText() + ")";
     }
 }
 

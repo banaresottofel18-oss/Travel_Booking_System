@@ -1,10 +1,10 @@
-
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -22,9 +22,8 @@ import javax.swing.table.DefaultTableModel;
  */
 public class addFlightGUI extends JFrame implements ActionListener {
 
-    private JLabel title, lblid, lblfrom, lblto, lbldate, lblprice, lbltime;
-    private JTextField txtid, txtfrom, txtto, txtprice, txttime;
-    private JComboBox<String> dateBox;
+    private JLabel title, lblid, lblfrom, lblto, lbldep, lblprice, lbltime;
+    private JTextField txtid, txtfrom, txtto, txtprice, txttime, txtdep;
     private JButton btnadd, btnback;
     private DefaultTableModel Model;
     private JTable Table;
@@ -38,6 +37,7 @@ public class addFlightGUI extends JFrame implements ActionListener {
         setLayout(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1000, 1000);
+        setLocationRelativeTo(null);
 
         title = new JLabel("Add Flight");
         title.setBounds(420, 40, 300, 50);
@@ -65,30 +65,29 @@ public class addFlightGUI extends JFrame implements ActionListener {
         txtto.setBounds(505, 130, 150, 30);
         add(txtto);
 
-        lbldate = new JLabel("Date:");
-        lbldate.setBounds(680, 130, 40, 30);
-        add(lbldate);
-        dateBox = new JComboBox<>(new String[]{"Jan - Feb", "March - April", "May - Jun",
-            "Jul - Aug", "Sep - Oct", "Nov - Dec"});
-        dateBox.setBounds(725, 130, 150, 30);
-        add(dateBox);
-
         lblprice = new JLabel("Price:");
-        lblprice.setBounds(50, 180, 50, 30);
+        lblprice.setBounds(680, 130, 50, 30);
         add(lblprice);
         txtprice = new JTextField();
-        txtprice.setBounds(105, 180, 115, 30);
+        txtprice.setBounds(735, 130, 140, 30);
         add(txtprice);
 
+        lbldep = new JLabel("Departure date (YYYY-MM-DD):");
+        lbldep.setBounds(50, 180, 190, 30);
+        add(lbldep);
+        txtdep = new JTextField();
+        txtdep.setBounds(245, 180, 110, 30);
+        add(txtdep);
+
         lbltime = new JLabel("Departure time (HH:mm):");
-        lbltime.setBounds(250, 180, 160, 30);
+        lbltime.setBounds(50, 230, 160, 30);
         add(lbltime);
         txttime = new JTextField();
-        txttime.setBounds(415, 180, 80, 30);
+        txttime.setBounds(215, 230, 80, 30);
         add(txttime);
 
         btnadd = new JButton("Add Flight");
-        btnadd.setBounds(725, 180, 150, 30);
+        btnadd.setBounds(725, 230, 150, 30);
         add(btnadd);
 
         btnback = new JButton("Back");
@@ -96,10 +95,10 @@ public class addFlightGUI extends JFrame implements ActionListener {
         add(btnback);
 
         Model = new DefaultTableModel(
-                new String[]{"Flight ID", "From", "To", "Price", "Date", "Departs At"}, 0);
+                new String[]{"Flight ID", "From", "To", "Price", "Departure Date", "Departs At"}, 0);
         Table = new JTable(Model);
         Scroll = new JScrollPane(Table);
-        Scroll.setBounds(50, 240, 860, 500);
+        Scroll.setBounds(50, 290, 860, 450);
         add(Scroll);
 
         btnadd.addActionListener(this);
@@ -110,12 +109,12 @@ public class addFlightGUI extends JFrame implements ActionListener {
         if (conn != null) {
             try {
                 PreparedStatement pst = conn.prepareStatement(
-                        "SELECT FlightId, Departure, Arrival, Price, `Date`, DepartureTime FROM flightsdb");
+                        "SELECT FlightId, Departure, Arrival, Price, DepartureDate, DepartureTime FROM flightsdb");
                 ResultSet rs = pst.executeQuery();
                 while (rs.next()) {
                     Model.addRow(new Object[]{
                         rs.getString("FlightId"), rs.getString("Departure"), rs.getString("Arrival"),
-                        rs.getString("Price"), rs.getString("Date"), rs.getString("DepartureTime")
+                        rs.getString("Price"), rs.getString("DepartureDate"), rs.getString("DepartureTime")
                     });
                 }
                 conn.close();
@@ -137,10 +136,10 @@ public class addFlightGUI extends JFrame implements ActionListener {
             String id = txtid.getText().trim();
             String from = txtfrom.getText().trim();
             String to = txtto.getText().trim();
-            String date = dateBox.getSelectedItem().toString();
 
             if (id.isEmpty() || from.isEmpty() || to.isEmpty()
-                    || txtprice.getText().trim().isEmpty() || txttime.getText().trim().isEmpty()) {
+                    || txtprice.getText().trim().isEmpty()
+                    || txtdep.getText().trim().isEmpty() || txttime.getText().trim().isEmpty()) {
                 JOptionPane.showMessageDialog(this, "Please fill in every field first",
                         "Error Message", JOptionPane.ERROR_MESSAGE);
                 return;
@@ -163,6 +162,15 @@ public class addFlightGUI extends JFrame implements ActionListener {
                 return;
             }
 
+            LocalDate depDate;
+            try {
+                depDate = LocalDate.parse(txtdep.getText().trim());  
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Departure date must look like 2026-12-25 (YYYY-MM-DD)",
+                        "Error Message", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
             LocalTime time;
             try {
                 time = LocalTime.parse(txttime.getText().trim()); 
@@ -177,14 +185,14 @@ public class addFlightGUI extends JFrame implements ActionListener {
                 return;
             }
             try {
-                String sql = "INSERT INTO flightsdb (FlightId, Departure, Arrival, Price, `Date`, DepartureTime) "
+                String sql = "INSERT INTO flightsdb (FlightId, Departure, Arrival, Price, DepartureDate, DepartureTime) "
                         + "VALUES (?, ?, ?, ?, ?, ?)";
                 PreparedStatement pst = conn.prepareStatement(sql);
                 pst.setString(1, id);
                 pst.setString(2, from);
                 pst.setString(3, to);
                 pst.setDouble(4, price);
-                pst.setString(5, date);
+                pst.setDate(5, java.sql.Date.valueOf(depDate));
                 pst.setString(6, time.toString());
                 pst.executeUpdate();
                 conn.close();
@@ -194,8 +202,9 @@ public class addFlightGUI extends JFrame implements ActionListener {
                 txtfrom.setText("");
                 txtto.setText("");
                 txtprice.setText("");
+                txtdep.setText("");
                 txttime.setText("");
-                Model.addRow(new Object[]{id, from, to, String.format("%.2f", price), date, time.toString()});
+                Model.addRow(new Object[]{id, from, to, String.format("%.2f", price), depDate.toString(), time.toString()});
             } catch (SQLException ex) {
                 JOptionPane.showMessageDialog(this,
                         "Could not add the flight (is that Flight ID already used?): " + ex.getMessage(),

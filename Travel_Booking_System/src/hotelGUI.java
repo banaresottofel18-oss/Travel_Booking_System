@@ -28,7 +28,7 @@ public class hotelGUI extends JFrame implements ActionListener {
 
         setTitle("Travel Booking System - Find Hotels");
         setLayout(null);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1000, 1000);
         setLocationRelativeTo(null);
 

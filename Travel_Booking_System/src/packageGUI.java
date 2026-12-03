@@ -18,6 +18,7 @@ public class packageGUI extends JFrame implements ActionListener {
         setLayout(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1000, 1000);
+        setLocationRelativeTo(null);
         
         Package = new JLabel("Package");
         Package.setBounds(430, 40, 150, 50);
