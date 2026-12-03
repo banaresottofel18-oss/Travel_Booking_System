@@ -12,7 +12,8 @@ import java.util.LinkedList;
 public class packageGUI extends JFrame implements ActionListener {
 
     private JLabel packages, from, to;
-    private JComboBox<String> fromBox, toBox;
+    private JComboBox<String> fromBox, toBox, sortBox;
+    private JLabel sortLabel;
     private JButton btnSearch, btnBookPackage, btnBack;
     private JPanel packagePanel;
     private DefaultTableModel Model;
@@ -51,6 +52,15 @@ public class packageGUI extends JFrame implements ActionListener {
         toBox = new JComboBox<>();
         toBox.setBounds(360, 110, 160, 25);
         add(toBox);
+
+        sortLabel = new JLabel("Sort by:");
+        sortLabel.setBounds(560, 110, 60, 25);
+        add(sortLabel);
+
+        sortBox = new JComboBox<>(PackageSorter.OPTIONS);
+        sortBox.setBounds(620, 110, 200, 25);
+        sortBox.addActionListener(this);
+        add(sortBox);
 
         btnSearch = new JButton("Search");
         btnSearch.setBounds(430, 155,100, 30);
@@ -118,7 +128,7 @@ public class packageGUI extends JFrame implements ActionListener {
         }
     }
 
-    // origin / destination = null means no filter (show all)
+ 
     private void loadPackages(String origin, String destination) {
         Model.setRowCount(0);
         show.clear();
@@ -155,7 +165,8 @@ public class packageGUI extends JFrame implements ActionListener {
             }
             conn.close();
 
-            show = tree.inOrder();
+         
+            show = PackageSorter.bubbleSort(tree.inOrder(), (String) sortBox.getSelectedItem());
 
             for (TravelPackage p : show) {
                 Model.addRow(new Object[]{p.getName(), p.getOrigin(),
@@ -169,7 +180,17 @@ public class packageGUI extends JFrame implements ActionListener {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        if (e.getSource() == btnSearch) {
+        if (e.getSource() == sortBox) {
+           
+            if (!show.isEmpty()) {
+                show = PackageSorter.bubbleSort(show, (String) sortBox.getSelectedItem());
+                Model.setRowCount(0);
+                for (TravelPackage p : show) {
+                    Model.addRow(new Object[]{p.getName(), p.getOrigin(),
+                        p.getDestination(), String.format("%,.2f", p.getPrice()), p.getFeatures()});
+                }
+            }
+        } else if (e.getSource() == btnSearch) {
          String origin = fromBox.getSelectedItem() == null ? ALL : fromBox.getSelectedItem().toString();
          String destination = toBox.getSelectedItem() == null ? ALL : toBox.getSelectedItem().toString();
 
