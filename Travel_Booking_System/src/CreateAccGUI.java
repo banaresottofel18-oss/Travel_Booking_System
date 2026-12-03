@@ -99,6 +99,7 @@ public class CreateAccGUI extends JFrame implements ActionListener {
         btnregister.addActionListener(this);
         showpass1.addActionListener(this);
         showpass2.addActionListener(this);
+        Design.apply(this);
 
 
     }

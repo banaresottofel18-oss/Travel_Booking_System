@@ -104,6 +104,7 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
         btnback.addActionListener(this);
         btnview.addActionListener(this);
         btnitinerary.addActionListener(this);
+        Design.apply(this);
         
         for (Booking booking : bookings) {
 

@@ -114,6 +114,7 @@ public class dashboardGUI extends JFrame implements ActionListener {
         footer.setFont(new Font("Arial", Font.PLAIN, 14));
         footer.setHorizontalAlignment(JLabel.CENTER);
         add(footer);
+        Design.apply(this);
         
     }
     @Override

@@ -99,6 +99,7 @@ public class flightsGUI extends JFrame implements ActionListener{
         btnsearch.addActionListener(this);
         btnbook.addActionListener(this);
         btnback.addActionListener(this);
+        Design.apply(this);
 
       
         Connection conn = MysqlConnect.ConnectDB();
