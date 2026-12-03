@@ -45,6 +45,7 @@ public class flightsGUI extends JFrame implements ActionListener{
         setLayout(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1000, 1000);
+        setLocationRelativeTo(null);
 
         flights = new JLabel(" Book your Flights!");
         flights.setBounds(350, 40, 300, 50);

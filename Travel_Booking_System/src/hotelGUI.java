@@ -26,7 +26,9 @@ public class hotelGUI extends JFrame implements ActionListener{
           this.userSes = userSes;
         setTitle ("Travel Booking System");
         setLayout(null);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);        setSize(1000, 1000);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(1000, 1000);
+        setLocationRelativeTo(null);
 
         hotels = new JLabel("Hotels");
         hotels.setBounds(430, 30, 150, 40);

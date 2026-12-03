@@ -28,6 +28,7 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
         setLayout(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1000,1000);
+        setLocationRelativeTo(null);
         
         history = new JLabel ("Booking History");
         history.setBounds(370, 40, 300, 50);

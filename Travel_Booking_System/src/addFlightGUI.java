@@ -37,6 +37,7 @@ public class addFlightGUI extends JFrame implements ActionListener {
         setLayout(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1000, 1000);
+        setLocationRelativeTo(null);
 
         title = new JLabel("Add Flight");
         title.setBounds(420, 40, 300, 50);
