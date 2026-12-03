@@ -58,11 +58,11 @@ public class hotelGUI extends JFrame implements ActionListener {
 
         loadLocations();
 
-        checkInLabel = new JLabel("Check-in Date (YYYY-MM-DD):");
-        checkInLabel.setBounds(50, 190, 210, 30);
+        checkInLabel = new JLabel("Check-in Date (YYYY-MM-DD):"); 
+        checkInLabel.setBounds(50, 190, 210, 30); 
         add(checkInLabel);
 
-        txtCheckIn = new JTextField();
+        txtCheckIn = new JTextField();      // date ng calendar ngayon example 2026-12-04
         txtCheckIn.setBounds(260, 190, 195, 32);
         add(txtCheckIn);
 
@@ -70,7 +70,7 @@ public class hotelGUI extends JFrame implements ActionListener {
         checkOutLabel.setBounds(500, 190, 220, 30);
         add(checkOutLabel);
 
-        txtCheckOut = new JTextField();
+        txtCheckOut = new JTextField();     // date ng calendar bukas example 2026-12-05
         txtCheckOut.setBounds(720, 190, 210, 32);
         add(txtCheckOut);
 

@@ -60,7 +60,7 @@ public class flightsGUI extends JFrame implements ActionListener{
         to.setBounds(300, 150, 40, 30);
         add(to);
 
-        dep = new JLabel("Departure date (YYYY-MM-DD):");
+        dep = new JLabel("Departure date (YYYY-MM-DD):"); 
         dep.setBounds(500, 150, 200, 30);
         add(dep);
 
@@ -165,7 +165,7 @@ public class flightsGUI extends JFrame implements ActionListener{
                 return;
             }
             try {
-                // a blank date box means "any date"
+                
                 String sql = "SELECT FlightId, Departure, Arrival, Price, DepartureDate, DepartureTime "
                         + "FROM flightsdb WHERE Departure = ? AND Arrival = ?"
                         + (depDate != null ? " AND DepartureDate = ?" : "");
