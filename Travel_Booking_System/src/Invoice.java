@@ -21,7 +21,7 @@ public class Invoice {
 
         invoice += "========== INVOICE ==========\n";
         invoice += "Booking ID: " + booking.getBookingId() + "\n";
-        String type = "";
+        String type = "Unknown";
         if (booking.getPackageId() != null && !booking.getPackageId().isEmpty()) {
         type = "Package";
         } else if (booking.getHotelId() != null && !booking.getHotelId().isEmpty()) {
