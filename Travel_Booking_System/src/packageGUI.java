@@ -170,6 +170,10 @@ public class packageGUI extends JFrame implements ActionListener {
             JOptionPane.showMessageDialog(this, "Could not load packages: " + ex.getMessage(),
                     "Database error", JOptionPane.ERROR_MESSAGE);
         }
+        btnsearch.addActionListener(this);
+        btnbook.addActionListener(this);
+        btnback.addActionListener(this);
+        Design.apply(this);
     }
 
     @Override

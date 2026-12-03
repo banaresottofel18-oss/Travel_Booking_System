@@ -104,7 +104,7 @@ public class addFlightGUI extends JFrame implements ActionListener {
 
         btnadd.addActionListener(this);
         btnback.addActionListener(this);
-
+        Design.apply(this);
       
         Connection conn = MysqlConnect.ConnectDB();
         if (conn != null) {
@@ -125,7 +125,7 @@ public class addFlightGUI extends JFrame implements ActionListener {
             }
         }
     }
-
+    
 
     @Override
     public void actionPerformed(ActionEvent e) {

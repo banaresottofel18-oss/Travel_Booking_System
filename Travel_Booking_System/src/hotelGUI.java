@@ -113,6 +113,7 @@ hotelPanel.setBorder(BorderFactory.createTitledBorder("Available Hotels"));
         btnBookHotel.setBounds(80, 580, 130, 35);
         btnBookHotel.addActionListener(this);
         add(btnBookHotel);
+        Design.apply(this);
     }
 
     @Override
