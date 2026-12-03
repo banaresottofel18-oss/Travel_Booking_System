@@ -8,7 +8,7 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
  
     private JLabel history, flights, hotels, packages;
     private JPanel flightPanel, hotelPanel, packagePanel;
-    private JButton btnback, btnview, btnitinerary;
+    private JButton btnback, btnview, btnitinerary, btndel, btnupdate;
     private DefaultListModel<String> flightModel;
     private DefaultListModel<String> hotelModel;
     private DefaultListModel<String> packageModel;
@@ -79,6 +79,10 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
         btnitinerary = new JButton("View Itinerary");
         btnitinerary.setBounds(520, 720, 150, 40);
         add(btnitinerary);
+        
+        btndel = new JButton("delete");
+        btndel.setBounds(320, 720, 150, 40);
+        add(btndel);
         
         flightModel = new DefaultListModel<>();
         flightList = new JList<>(flightModel);
