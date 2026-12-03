@@ -1,4 +1,3 @@
-
 public class Hotel {
 
     private String hotelId;

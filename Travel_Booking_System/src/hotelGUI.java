@@ -8,19 +8,24 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
-
 public class hotelGUI extends JFrame implements ActionListener {
 
-    private JLabel title, nameLabel, locationLabel, ratingLabel;
-    private JTextField txtName, txtLocation;
-    private JComboBox<String> cmbRating;
+    private JLabel title, locationLabel, checkInLabel, checkOutLabel, guestsLabel, roomsLabel;
+    private JTextField txtLocation, txtCheckIn, txtCheckOut, txtGuests, txtRooms;
     private JButton btnSearch, btnBookHotel, btnBack, btnClear, btnRefresh;
     private DefaultTableModel Model;
     private JTable Table;
     private String userSes;
+    private int searchedNights;
+    private int searchedGuests;
+    private int searchedRooms;
+    private LocalDate searchedCheckIn;
+    private LocalDate searchedCheckOut;
     private final Color skyBlue = new Color(190, 220, 240);
 
     public hotelGUI(String userSes) {
@@ -41,38 +46,54 @@ public class hotelGUI extends JFrame implements ActionListener {
         title.setFont(new Font("Arial", Font.BOLD, 25));
         add(title);
 
-        nameLabel = new JLabel("Hotel Name:");
-        nameLabel.setBounds(50, 140, 90, 30);
-        add(nameLabel);
-        txtName = new JTextField();
-        txtName.setBounds(140, 140, 210, 32);
-        add(txtName);
-
         locationLabel = new JLabel("Location:");
-        locationLabel.setBounds(380, 140, 90, 30);
+        locationLabel.setBounds(50, 140, 100, 30);
         add(locationLabel);
         txtLocation = new JTextField();
-        txtLocation.setBounds(470, 140, 210, 32);
+        txtLocation.setBounds(155, 140, 300, 32);
         add(txtLocation);
 
-        ratingLabel = new JLabel("Minimum Rating:");
-        ratingLabel.setBounds(710, 140, 110, 30);
-        add(ratingLabel);
-        cmbRating = new JComboBox<>(new String[]{"Any", "3.0+", "3.5+", "4.0+", "4.5+", "5.0"});
-        cmbRating.setBounds(820, 140, 110, 32);
-        add(cmbRating);
+        checkInLabel = new JLabel("Check-in Date (YYYY-MM-DD):");
+        checkInLabel.setBounds(50, 190, 210, 30);
+        add(checkInLabel);
+        txtCheckIn = new JTextField();
+        txtCheckIn.setBounds(260, 190, 195, 32);
+        add(txtCheckIn);
+
+        checkOutLabel = new JLabel("Check-out Date (YYYY-MM-DD):");
+        checkOutLabel.setBounds(500, 190, 220, 30);
+        add(checkOutLabel);
+        txtCheckOut = new JTextField();
+        txtCheckOut.setBounds(720, 190, 210, 32);
+        add(txtCheckOut);
+
+        guestsLabel = new JLabel("Guests:");
+        guestsLabel.setBounds(50, 240, 100, 30);
+        add(guestsLabel);
+        txtGuests = new JTextField();
+        txtGuests.setBounds(155, 240, 100, 32);
+        txtGuests.setToolTipText("Number of guests");
+        add(txtGuests);
+
+        roomsLabel = new JLabel("Rooms:");
+        roomsLabel.setBounds(300, 240, 100, 30);
+        add(roomsLabel);
+        txtRooms = new JTextField();
+        txtRooms.setBounds(390, 240, 100, 32);
+        txtRooms.setToolTipText("Number of rooms");
+        add(txtRooms);
 
         btnSearch = new JButton("Search Hotels");
-        btnSearch.setBounds(340, 195, 145, 38);
+        btnSearch.setBounds(540, 238, 145, 38);
         stylePrimaryButton(btnSearch);
         add(btnSearch);
 
-        btnClear = new JButton("Clear Filters");
-        btnClear.setBounds(500, 195, 135, 38);
+        btnClear = new JButton("Clear Details");
+        btnClear.setBounds(700, 238, 135, 38);
         add(btnClear);
 
         JLabel listTitle = new JLabel("Search Results");
-        listTitle.setBounds(50, 265, 300, 30);
+        listTitle.setBounds(50, 315, 300, 30);
         listTitle.setFont(new Font("Arial", Font.BOLD, 18));
         add(listTitle);
 
@@ -88,11 +109,10 @@ public class hotelGUI extends JFrame implements ActionListener {
         Table.setRowHeight(27);
         Table.getTableHeader().setReorderingAllowed(false);
         JScrollPane scroll = new JScrollPane(Table);
-        scroll.setBounds(50, 305, 880, 430);
+        scroll.setBounds(50, 355, 880, 380);
         add(scroll);
 
-
-        btnRefresh = new JButton("Refresh List");
+        btnRefresh = new JButton("Search Again");
         btnRefresh.setBounds(575, 795, 145, 40);
         add(btnRefresh);
 
@@ -106,8 +126,6 @@ public class hotelGUI extends JFrame implements ActionListener {
         btnBookHotel.addActionListener(this);
         btnBack.addActionListener(this);
         btnRefresh.addActionListener(this);
-
-
     }
 
     private void stylePrimaryButton(JButton button) {
@@ -116,38 +134,75 @@ public class hotelGUI extends JFrame implements ActionListener {
         button.setFont(new Font("Arial", Font.BOLD, 13));
     }
 
+    private boolean validateStayDetails() {
+        String location = txtLocation.getText().trim();
+        String checkInText = txtCheckIn.getText().trim();
+        String checkOutText = txtCheckOut.getText().trim();
+        String guestsText = txtGuests.getText().trim();
+        String roomsText = txtRooms.getText().trim();
+
+        if (location.isEmpty() || checkInText.isEmpty() || checkOutText.isEmpty()
+                || guestsText.isEmpty() || roomsText.isEmpty()) {
+            String missing = "Please complete all stay details:\n";
+            if (location.isEmpty()) missing += "- Location\n";
+            if (checkInText.isEmpty()) missing += "- Check-in date\n";
+            if (checkOutText.isEmpty()) missing += "- Check-out date\n";
+            if (guestsText.isEmpty()) missing += "- Number of guests\n";
+            if (roomsText.isEmpty()) missing += "- Number of rooms\n";
+            JOptionPane.showMessageDialog(this, missing, "Incomplete Details", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+
+        try {
+            searchedCheckIn = LocalDate.parse(checkInText);
+            searchedCheckOut = LocalDate.parse(checkOutText);
+        } catch (DateTimeParseException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Please enter dates in YYYY-MM-DD format (example: 2026-12-10).",
+                    "Invalid Date", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+
+        if (searchedCheckIn.isBefore(LocalDate.now())) {
+            JOptionPane.showMessageDialog(this, "Check-in date cannot be in the past.",
+                    "Invalid Check-in Date", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+        if (!searchedCheckOut.isAfter(searchedCheckIn)) {
+            JOptionPane.showMessageDialog(this, "Check-out date must be later than check-in date.",
+                    "Invalid Date Range", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+
+        try {
+            searchedGuests = Integer.parseInt(guestsText);
+            searchedRooms = Integer.parseInt(roomsText);
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Guests and rooms must be whole numbers.",
+                    "Invalid Number", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+        if (searchedGuests < 1 || searchedRooms < 1) {
+            JOptionPane.showMessageDialog(this, "Guests and rooms must be at least 1.",
+                    "Invalid Number", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+
+        searchedNights = (int) java.time.temporal.ChronoUnit.DAYS.between(searchedCheckIn, searchedCheckOut);
+        return true;
+    }
+
     private void searchHotels() {
         Model.setRowCount(0);
-        String name = txtName.getText().trim();
-        String location = txtLocation.getText().trim();
-        String rating = cmbRating.getSelectedItem().toString();
+        if (!validateStayDetails()) return;
 
-        if (name.isEmpty() && location.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "Please enter a hotel name or location before searching.",
-                    "Search Required", JOptionPane.INFORMATION_MESSAGE);
-            return;
-        }
-
-        StringBuilder sql = new StringBuilder(
-                "SELECT HotelId, Name, Location, Rating, PricePerNight FROM hotelsdb WHERE 1=1");
-        if (!name.isEmpty()) sql.append(" AND Name LIKE ?");
-        if (!location.isEmpty()) sql.append(" AND Location LIKE ?");
-        if (!"Any".equals(rating)) {
-            if ("5.0".equals(rating)) sql.append(" AND Rating = 5.0");
-            else sql.append(" AND Rating >= ?");
-        }
-        sql.append(" ORDER BY PricePerNight ASC");
+        String sql = "SELECT HotelId, Name, Location, Rating, PricePerNight "
+                + "FROM hotelsdb WHERE Location LIKE ? ORDER BY PricePerNight ASC";
 
         try (Connection conn = MysqlConnect.ConnectDB()) {
             if (conn == null) return;
-            try (PreparedStatement pst = conn.prepareStatement(sql.toString())) {
-                int parameter = 1;
-                if (!name.isEmpty()) pst.setString(parameter++, "%" + name + "%");
-                if (!location.isEmpty()) pst.setString(parameter++, "%" + location + "%");
-                if (!"Any".equals(rating) && !"5.0".equals(rating)) {
-                    pst.setDouble(parameter++, Double.parseDouble(rating.replace("+", "")));
-                }
+            try (PreparedStatement pst = conn.prepareStatement(sql)) {
+                pst.setString(1, "%" + txtLocation.getText().trim() + "%");
                 try (ResultSet rs = pst.executeQuery()) {
                     while (rs.next()) {
                         Model.addRow(new Object[]{rs.getString("HotelId"), rs.getString("Name"),
@@ -156,43 +211,66 @@ public class hotelGUI extends JFrame implements ActionListener {
                     }
                 }
             }
+            if (Model.getRowCount() == 0) {
+                JOptionPane.showMessageDialog(this, "No hotels were found in " + txtLocation.getText().trim() + ".",
+                        "No Hotels Found", JOptionPane.INFORMATION_MESSAGE);
+            }
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this, "Could not search hotels: " + ex.getMessage(),
-                    "Database error", JOptionPane.ERROR_MESSAGE);
+                    "Database Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
-    private void clearFilters() {
-        txtName.setText("");
+    private void clearDetails() {
+        if (txtLocation.getText().trim().isEmpty() && txtCheckIn.getText().trim().isEmpty()
+                && txtCheckOut.getText().trim().isEmpty() && txtGuests.getText().trim().isEmpty()
+                && txtRooms.getText().trim().isEmpty() && Model.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this, "There are no details to clear.",
+                    "Nothing to Clear", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
         txtLocation.setText("");
-        cmbRating.setSelectedIndex(0);
+        txtCheckIn.setText("");
+        txtCheckOut.setText("");
+        txtGuests.setText("");
+        txtRooms.setText("");
         Model.setRowCount(0);
+        Table.clearSelection();
+        txtLocation.requestFocus();
     }
 
     private void bookSelectedHotel() {
         int selectedRow = Table.getSelectedRow();
         if (selectedRow < 0) {
-            JOptionPane.showMessageDialog(this, "Please select a hotel from the list first.",
-                    "No hotel selected", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Please select a hotel from the search results first.",
+                    "No Hotel Selected", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
+        if (!validateStayDetails()) return;
+
         String hotelId = Model.getValueAt(selectedRow, 0).toString();
         String hotelName = Model.getValueAt(selectedRow, 1).toString();
-        String location = Model.getValueAt(selectedRow, 2).toString();
+        String hotelLocation = Model.getValueAt(selectedRow, 2).toString();
         double rating = Double.parseDouble(Model.getValueAt(selectedRow, 3).toString());
-        double price = Double.parseDouble(Model.getValueAt(selectedRow, 4).toString().replace(",", ""));
+        double pricePerNight = Double.parseDouble(Model.getValueAt(selectedRow, 4).toString().replace(",", ""));
+        double totalPrice = pricePerNight * searchedNights * searchedRooms;
 
-        int confirm = JOptionPane.showConfirmDialog(this,
-                "Hotel: " + hotelName + "\nLocation: " + location
-                + "\nRating: " + rating + "/5"
-                + "\nPrice per night: PHP " + String.format("%,.2f", price)
-                + "\n\nThis booking currently covers one night. Continue?",
+        String summary = "Hotel: " + hotelName + "\nLocation: " + hotelLocation
+                + "\nRating: " + rating + "/5\nCheck-in: " + searchedCheckIn
+                + "\nCheck-out: " + searchedCheckOut + "\nNights: " + searchedNights
+                + "\nGuests: " + searchedGuests + "\nRooms: " + searchedRooms
+                + "\nPrice per night: PHP " + String.format("%,.2f", pricePerNight)
+                + "\nEstimated total: PHP " + String.format("%,.2f", totalPrice)
+                + "\n\nDo you want to confirm this booking?";
+        int confirm = JOptionPane.showConfirmDialog(this, summary,
                 "Confirm Hotel Booking", JOptionPane.YES_NO_OPTION);
         if (confirm != JOptionPane.YES_OPTION) return;
 
-        String description = "Hotel " + hotelId + ": " + hotelName
-                + " in " + location + ", rating " + rating;
+        String description = "Hotel " + hotelId + ": " + hotelName + " in " + hotelLocation
+                + "; Check-in: " + searchedCheckIn + "; Check-out: " + searchedCheckOut
+                + "; Nights: " + searchedNights + "; Guests: " + searchedGuests
+                + "; Rooms: " + searchedRooms;
         String sql = "INSERT INTO bookings (user_id, flight_id, hotel_id, package_id, total_price, description) "
                 + "VALUES (?, ?, ?, ?, ?, ?)";
 
@@ -203,7 +281,7 @@ public class hotelGUI extends JFrame implements ActionListener {
                 pst.setNull(2, java.sql.Types.VARCHAR);
                 pst.setString(3, hotelId);
                 pst.setNull(4, java.sql.Types.VARCHAR);
-                pst.setDouble(5, price);
+                pst.setDouble(5, totalPrice);
                 pst.setString(6, description);
                 pst.executeUpdate();
 
@@ -211,18 +289,18 @@ public class hotelGUI extends JFrame implements ActionListener {
                     if (keys.next()) {
                         int bookingId = keys.getInt(1);
                         Booking booking = new Booking(bookingId, userSes, null, hotelId,
-                                null, price, description, new Timestamp(System.currentTimeMillis()).toString());
+                                null, totalPrice, description, new Timestamp(System.currentTimeMillis()).toString());
                         JOptionPane.showMessageDialog(this, new Invoice(booking).generateInvoice(),
                                 "Hotel Booking Confirmed", JOptionPane.INFORMATION_MESSAGE);
                     } else {
-                        JOptionPane.showMessageDialog(this, "Your booking was saved.",
+                        JOptionPane.showMessageDialog(this, "Your booking was saved.\n" + summary,
                                 "Booking Confirmed", JOptionPane.INFORMATION_MESSAGE);
                     }
                 }
             }
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this, "Could not save hotel booking: " + ex.getMessage(),
-                    "Database error", JOptionPane.ERROR_MESSAGE);
+                    "Database Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -231,14 +309,12 @@ public class hotelGUI extends JFrame implements ActionListener {
         if (e.getSource() == btnBack) {
             new dashboardGUI(userSes).setVisible(true);
             dispose();
-        } else if (e.getSource() == btnSearch) {
+        } else if (e.getSource() == btnSearch || e.getSource() == btnRefresh) {
             searchHotels();
         } else if (e.getSource() == btnClear) {
-            clearFilters();
+            clearDetails();
         } else if (e.getSource() == btnBookHotel) {
             bookSelectedHotel();
-        } else if (e.getSource() == btnRefresh) {
-            searchHotels();
         }
     }
 }
