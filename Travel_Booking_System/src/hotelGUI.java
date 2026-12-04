@@ -38,12 +38,12 @@ public class hotelGUI extends JFrame implements ActionListener {
         setSize(1000, 1000);
         setLocationRelativeTo(null);
 
-        btnBack = new JButton("Back to Dashboard");
-        btnBack.setBounds(35, 30, 155, 35);
+        btnBack = new JButton("Back");
+        btnBack.setBounds(35, 30, 90, 35);
         add(btnBack);
 
-        title = new JLabel("Find and Book Hotels");
-        title.setBounds(355, 30, 350, 45);
+        title = new JLabel(" Book your Hotel!");
+        title.setBounds(350, 40, 300, 50);
         title.setFont(new Font("Arial", Font.BOLD, 25));
         add(title);
 
@@ -90,7 +90,6 @@ public class hotelGUI extends JFrame implements ActionListener {
 
         btnSearch = new JButton("Search Hotels");
         btnSearch.setBounds(320, 238, 145, 38);
-        stylePrimaryButton(btnSearch);
         add(btnSearch);
 
         btnClear = new JButton("Clear Details");
@@ -132,7 +131,6 @@ public class hotelGUI extends JFrame implements ActionListener {
 
         btnBookHotel = new JButton("Book Selected Hotel");
         btnBookHotel.setBounds(735, 795, 195, 40);
-        stylePrimaryButton(btnBookHotel);
         add(btnBookHotel);
 
         btnSearch.addActionListener(this);
@@ -140,13 +138,9 @@ public class hotelGUI extends JFrame implements ActionListener {
         btnBookHotel.addActionListener(this);
         btnBack.addActionListener(this);
         btnRefresh.addActionListener(this);
+        Design.apply(this);
     }
 
-    private void stylePrimaryButton(JButton button) {
-        button.setBackground(skyBlue);
-        button.setFocusPainted(false);
-        button.setFont(new Font("Arial", Font.BOLD, 13));
-    }
 
     private void loadLocations() {
 
@@ -174,11 +168,9 @@ public class hotelGUI extends JFrame implements ActionListener {
                 }
             }
 
-            // Keep the previous choice if it is still available.
             if (previousLocation != null) {
                 cmbLocation.setSelectedItem(previousLocation);
             } else {
-                // Do not automatically select the first location.
                 cmbLocation.setSelectedIndex(-1);
             }
 
@@ -194,7 +186,6 @@ public class hotelGUI extends JFrame implements ActionListener {
     }
 
     private boolean validateStayDetails() {
-
         String checkInText = txtCheckIn.getText().trim();
         String checkOutText = txtCheckOut.getText().trim();
 
@@ -210,7 +201,6 @@ public class hotelGUI extends JFrame implements ActionListener {
 
         if (cmbLocation.getSelectedItem() == null
                 || checkInText.isEmpty() || checkOutText.isEmpty()) {
-
             String missing = "Please complete all stay details:\n";
 
             if (cmbLocation.getSelectedItem() == null) {
@@ -240,7 +230,6 @@ public class hotelGUI extends JFrame implements ActionListener {
             searchedCheckOut = LocalDate.parse(checkOutText);
 
         } catch (DateTimeParseException ex) {
-
             JOptionPane.showMessageDialog(
                     this,
                     "Please enter dates in YYYY-MM-DD format (example: 2026-12-10).",
@@ -252,7 +241,6 @@ public class hotelGUI extends JFrame implements ActionListener {
         }
 
         if (searchedCheckIn.isBefore(LocalDate.now())) {
-
             JOptionPane.showMessageDialog(
                     this,
                     "Check-in date cannot be in the past.",
@@ -264,7 +252,6 @@ public class hotelGUI extends JFrame implements ActionListener {
         }
 
         if (!searchedCheckOut.isAfter(searchedCheckIn)) {
-
             JOptionPane.showMessageDialog(
                     this,
                     "Check-out date must be later than check-in date.",
@@ -276,7 +263,6 @@ public class hotelGUI extends JFrame implements ActionListener {
         }
 
         searchedGuests = (int) spnGuests.getValue();
-
         searchedNights = (int) java.time.temporal.ChronoUnit.DAYS.between(
                 searchedCheckIn, searchedCheckOut);
 
@@ -286,7 +272,6 @@ public class hotelGUI extends JFrame implements ActionListener {
     private void searchHotels() {
 
         Model.setRowCount(0);
-
         loadLocations();
 
         if (!validateStayDetails()) {
@@ -294,7 +279,6 @@ public class hotelGUI extends JFrame implements ActionListener {
         }
 
         String selectedLocation = cmbLocation.getSelectedItem().toString();
-
         String sql = "SELECT HotelId, Name, Location, Rating, PricePerNight "
                 + "FROM hotelsdb WHERE Location = ? ORDER BY PricePerNight ASC";
 
@@ -305,22 +289,28 @@ public class hotelGUI extends JFrame implements ActionListener {
             }
 
             try (PreparedStatement pst = conn.prepareStatement(sql)) {
-
                 pst.setString(1, selectedLocation);
 
                 try (ResultSet rs = pst.executeQuery()) {
 
                     while (rs.next()) {
 
-                        Model.addRow(new Object[]{
-                            rs.getString("HotelId"),
-                            rs.getString("Name"),
-                            rs.getString("Location"),
-                            rs.getDouble("Rating"),
-                            String.format("%,.2f",
-                                    rs.getDouble("PricePerNight"))
-                        });
-                    }
+                Hotel hotel = new Hotel(
+            rs.getString("HotelId"),
+            rs.getString("Name"),
+            rs.getString("Location"),
+            rs.getDouble("Rating"),
+            rs.getDouble("PricePerNight")
+         );
+
+            Model.addRow(new Object[]{
+             hotel.getHotelId(),
+             hotel.getName(),
+             hotel.getLocation(),
+             hotel.getRating(),
+            String.format("%,.2f", hotel.getPricePerNight())
+         });
+        }
                 }
             }
 
@@ -380,7 +370,6 @@ public class hotelGUI extends JFrame implements ActionListener {
         int selectedRow = Table.getSelectedRow();
 
         if (selectedRow < 0) {
-
             JOptionPane.showMessageDialog(
                     this,
                     "Please select a hotel from the search results first.",

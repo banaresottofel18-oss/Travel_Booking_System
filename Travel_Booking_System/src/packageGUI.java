@@ -31,9 +31,10 @@ public class packageGUI extends JFrame implements ActionListener {
         setLayout(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1000, 1000);
+        setLocationRelativeTo(null);
 
-        packages = new JLabel("Packages");
-        packages.setBounds(430, 30, 200, 40);
+        packages = new JLabel(" Book you Packages!");
+        packages.setBounds(350, 40, 300, 50);
         packages.setFont(packages.getFont().deriveFont(25.0f));
         add(packages);
 
@@ -92,7 +93,7 @@ public class packageGUI extends JFrame implements ActionListener {
         add(packagePanel);
 
         btnBookPackage = new JButton("Book Package");
-        btnBookPackage.setBounds(80, 580, 130, 35);
+        btnBookPackage.setBounds(770, 580, 130, 35);
         btnBookPackage.addActionListener(this);
         add(btnBookPackage);
 
@@ -248,9 +249,25 @@ public class packageGUI extends JFrame implements ActionListener {
             pst.executeUpdate();
 
             ResultSet keys = pst.getGeneratedKeys();
+
             if (keys.next()) {
-                booking.setBookingId(keys.getInt(1));
+             booking.setBookingId(keys.getInt(1));
             }
+
+            String dateSql = "SELECT booking_date FROM bookings WHERE booking_id = ?";
+            PreparedStatement datePst = conn.prepareStatement(dateSql);
+            datePst.setInt(1, booking.getBookingId());
+
+            ResultSet dateRs = datePst.executeQuery();
+
+            if (dateRs.next()) {
+              booking.setBookingDate(dateRs.getTimestamp("booking_date").toString());
+            }
+
+            dateRs.close();
+            datePst.close();
+            keys.close();
+            pst.close();
             conn.close();
 
             JOptionPane.showMessageDialog(this, "Package booked!\n\n" + new Invoice(booking).generateInvoice(),

@@ -13,52 +13,52 @@ import java.util.ArrayList;
 
 public class BookingHistory {
     
-   public ArrayList<Booking> getBookings(String userId) {
+  public ArrayList<Booking> getBookings(String userId) {
 
-        ArrayList<Booking> bookings = new ArrayList<>();
+    ArrayList<Booking> bookings = new ArrayList<>();
 
-        String sql = "SELECT booking_id, user_id, flight_id, "
-                + "hotel_id, package_id, total_price, "
-                + "description, booking_date "
-                + "FROM bookings WHERE user_id = ? "
-                + "ORDER BY booking_date DESC";
+    String sql = "SELECT booking_id, user_id, flight_id, "
+            + "hotel_id, package_id, total_price, "
+            + "description, booking_date "
+            + "FROM bookings WHERE user_id = ? "
+            + "ORDER BY booking_date DESC";
 
-        try (Connection conn = MysqlConnect.ConnectDB()) {
+    try (Connection conn = MysqlConnect.ConnectDB()) {
 
-            if (conn == null) {
-                return bookings;
-            }
-
-            PreparedStatement pst = conn.prepareStatement(sql);
-            pst.setString(1, userId);
-
-            ResultSet rs = pst.executeQuery();
-
-            while (rs.next()) {
-
-                Booking booking = new Booking(
-                        rs.getInt("booking_id"),
-                        rs.getString("user_id"),
-                        rs.getString("flight_id"),
-                        rs.getString("hotel_id"),
-                        rs.getString("package_id"),
-                        rs.getDouble("total_price"),
-                        rs.getString("description"),
-                        rs.getString("booking_date")
-                );
-
-                bookings.add(booking);
-            }
-
-            rs.close();
-            pst.close();
-
-        } catch (SQLException e) {
-            e.printStackTrace();
+        if (conn == null) {
+            return bookings;
         }
 
-        return bookings;
+        try (PreparedStatement pst = conn.prepareStatement(sql)) {
+
+            pst.setString(1, userId);
+
+            try (ResultSet rs = pst.executeQuery()) {
+
+                while (rs.next()) {
+
+                    Booking booking = new Booking(
+                            rs.getInt("booking_id"),
+                            rs.getString("user_id"),
+                            rs.getString("flight_id"),
+                            rs.getString("hotel_id"),
+                            rs.getString("package_id"),
+                            rs.getDouble("total_price"),
+                            rs.getString("description"),
+                            rs.getString("booking_date")
+                    );
+
+                    bookings.add(booking);
+                }
+            }
+        }
+
+    } catch (SQLException e) {
+        e.printStackTrace();
     }
+
+    return bookings;
+}
 
     public boolean deleteBooking(int bookingId, String userId) {
         String sql = "DELETE FROM bookings WHERE booking_id = ? AND user_id = ?";

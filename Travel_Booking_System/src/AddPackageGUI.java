@@ -24,7 +24,7 @@ public class AddPackageGUI extends JFrame implements ActionListener {
         setTitle("Travel Booking System - Add Package");
         setLayout(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1000, 850);
+        setSize(1000, 1000);
         setLocationRelativeTo(null);
 
         title = new JLabel("Add Package");
@@ -98,10 +98,22 @@ public class AddPackageGUI extends JFrame implements ActionListener {
         Scroll.setBounds(50, 240, 860, 500);
         add(Scroll);
 
-        btnadd.addActionListener(this);
-        btnback.addActionListener(this);
+       btnadd.addActionListener(this);
+       btnback.addActionListener(this);
+        Design.apply(this);
 
-        loadPackages();
+        if (userSes == null || !userSes.equalsIgnoreCase("admin")) {
+        JOptionPane.showMessageDialog(this,
+            "Access denied! Only the admin can add packages.",
+            "Access Denied",
+            JOptionPane.ERROR_MESSAGE);
+
+        new dashboardGUI(userSes).setVisible(true);
+        dispose();
+        return;
+}
+
+loadPackages();
     }
 
     private void loadPackages() {
@@ -152,8 +164,6 @@ public class AddPackageGUI extends JFrame implements ActionListener {
 
         else if (e.getSource() == btnadd) {
 
-            JOptionPane.showMessageDialog(this,
-                "Add Package button clicked!");
 
             String id = txtid.getText().trim();
             String name = txtname.getText().trim();
