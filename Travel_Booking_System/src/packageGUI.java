@@ -79,13 +79,9 @@ public class packageGUI extends JFrame implements ActionListener {
         packagePanel.setLayout(null);
 
         Model = new DefaultTableModel(
-                new String[]{"Package Name", "Origin", "Destination", "Price", "Features"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+                new String[]{"Package Name", "Origin", "Destination", "Price", "Features"}, 0);
         Table = new JTable(Model);
+        Table.setDefaultEditor(Object.class, null); 
         Scroll = new JScrollPane(Table);
         Scroll.setBounds(15, 25, 790, 310);
         packagePanel.add(Scroll);
@@ -97,10 +93,7 @@ public class packageGUI extends JFrame implements ActionListener {
         btnBookPackage.addActionListener(this);
         add(btnBookPackage);
 
-        loadCities();
-    }
-
-    private void loadCities() {
+     
         fromBox.addItem(ALL);
         toBox.addItem(ALL);
 
@@ -127,57 +120,12 @@ public class packageGUI extends JFrame implements ActionListener {
             JOptionPane.showMessageDialog(this, "Could not load cities: " + ex.getMessage(),
                     "Database error", JOptionPane.ERROR_MESSAGE);
         }
-    }
+        }
+
+
 
  
-    private void loadPackages(String origin, String destination) {
-        Model.setRowCount(0);
-        show.clear();
 
-        Connection conn = MysqlConnect.ConnectDB();
-        if (conn == null) {
-            return;
-        }
-        try {
-            StringBuilder sql = new StringBuilder(
-                    "SELECT PackageId, Name, Origin, Destination, Price, Features FROM packagesdb WHERE 1=1");
-            if (origin != null) {
-                sql.append(" AND Origin = ?");
-            }
-            if (destination != null) {
-                sql.append(" AND Destination = ?");
-            }
-
-            PreparedStatement pst = conn.prepareStatement(sql.toString());
-            int i = 1;
-            if (origin != null) {
-                pst.setString(i++, origin);
-            }
-            if (destination != null) {
-                pst.setString(i++, destination);
-            }
-            ResultSet rs = pst.executeQuery();
-
-            PackageTree tree = new PackageTree();
-            while (rs.next()) {
-                tree.add(new TravelPackage(rs.getString("PackageId"), rs.getString("Name"),
-                        rs.getString("Origin"), rs.getString("Destination"),
-                        rs.getDouble("Price"), rs.getString("Features")));
-            }
-            conn.close();
-
-         
-            show = PackageSorter.bubbleSort(tree.inOrder(), (String) sortBox.getSelectedItem());
-
-            for (TravelPackage p : show) {
-                Model.addRow(new Object[]{p.getName(), p.getOrigin(),
-                    p.getDestination(), String.format("%,.2f", p.getPrice()), p.getFeatures()});
-            }
-        } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, "Could not load packages: " + ex.getMessage(),
-                    "Database error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
 
     @Override
     public void actionPerformed(ActionEvent e) {
@@ -192,89 +140,129 @@ public class packageGUI extends JFrame implements ActionListener {
                 }
             }
         } else if (e.getSource() == btnSearch) {
-         String origin = fromBox.getSelectedItem() == null ? ALL : fromBox.getSelectedItem().toString();
-         String destination = toBox.getSelectedItem() == null ? ALL : toBox.getSelectedItem().toString();
+            String origin = fromBox.getSelectedItem() == null ? ALL : fromBox.getSelectedItem().toString();
+            String destination = toBox.getSelectedItem() == null ? ALL : toBox.getSelectedItem().toString();
 
-         loadPackages(ALL.equals(origin) ? null : origin,
-            ALL.equals(destination) ? null : destination);
+            Model.setRowCount(0);
+            show.clear();
 
-         if (show.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                "No packages match your search criteria.",
-                "No Results",
-                JOptionPane.INFORMATION_MESSAGE);
-    }
+            Connection conn = MysqlConnect.ConnectDB();
+            if (conn == null) {
+                return;
+            }
+            try {
+                StringBuilder sql = new StringBuilder(
+                        "SELECT PackageId, Name, Origin, Destination, Price, Features FROM packagesdb WHERE 1=1");
+                if (!ALL.equals(origin)) {
+                    sql.append(" AND Origin = ?");
+                }
+                if (!ALL.equals(destination)) {
+                    sql.append(" AND Destination = ?");
+                }
+
+                PreparedStatement pst = conn.prepareStatement(sql.toString());
+                int i = 1;
+                if (!ALL.equals(origin)) {
+                    pst.setString(i++, origin);
+                }
+                if (!ALL.equals(destination)) {
+                    pst.setString(i++, destination);
+                }
+                ResultSet rs = pst.executeQuery();
+
+                PackageTree tree = new PackageTree();
+                while (rs.next()) {
+                    tree.add(new TravelPackage(rs.getString("PackageId"), rs.getString("Name"),
+                            rs.getString("Origin"), rs.getString("Destination"),
+                            rs.getDouble("Price"), rs.getString("Features")));
+                }
+                conn.close();
+
+         
+                show = PackageSorter.bubbleSort(tree.inOrder(), (String) sortBox.getSelectedItem());
+
+                for (TravelPackage p : show) {
+                    Model.addRow(new Object[]{p.getName(), p.getOrigin(),
+                        p.getDestination(), String.format("%,.2f", p.getPrice()), p.getFeatures()});
+                }
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this, "Could not load packages: " + ex.getMessage(),
+                        "Database error", JOptionPane.ERROR_MESSAGE);
+            }
+    
+            if (show.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "No packages match your search criteria.",
+                        "No Results", JOptionPane.INFORMATION_MESSAGE);
+            }
         } else if (e.getSource() == btnBookPackage) {
-            bookPackage();
-        } else if (e.getSource() == btnBack) {
+            int row = Table.getSelectedRow();
+            if (row < 0 || row >= show.size()) {
+                JOptionPane.showMessageDialog(this, "Select a package first before booking",
+                        "Error Message", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            TravelPackage p = show.get(row);
+
+            int confirm = JOptionPane.showConfirmDialog(this,
+                    "Book package " + p.getName() + "\nPrice: PHP " + String.format("%,.2f", p.getPrice()) + "?",
+                    "Confirm booking", JOptionPane.YES_NO_OPTION);
+            if (confirm != JOptionPane.YES_OPTION) {
+                return;
+            }
+
+            Booking booking = new Booking(userSes, null, null, p.getPackageId(), p.getPrice(),
+                    "Package " + p.getPackageId() + ": " + p.getName() + ", " + p.getOrigin()
+                    + " to " + p.getDestination() + ", Features: " + p.getFeatures());
+
+            Connection conn = MysqlConnect.ConnectDB();
+            if (conn == null) {
+                return;
+            }
+            try {
+                String sql = "INSERT INTO bookings (user_id, flight_id, hotel_id, package_id, total_price, description) "
+                        + "VALUES (?, ?, ?, ?, ?, ?)";
+                PreparedStatement pst = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+                pst.setString(1, booking.getUserId());
+                pst.setString(2, null);
+                pst.setString(3, null);
+                pst.setString(4, booking.getPackageId());
+                pst.setDouble(5, booking.getTotalPrice());
+                pst.setString(6, booking.getDescription());
+                pst.executeUpdate();
+
+                ResultSet keys = pst.getGeneratedKeys();
+
+                if (keys.next()) {
+                 booking.setBookingId(keys.getInt(1));
+                }
+
+                String dateSql = "SELECT booking_date FROM bookings WHERE booking_id = ?";
+                PreparedStatement datePst = conn.prepareStatement(dateSql);
+                datePst.setInt(1, booking.getBookingId());
+
+                ResultSet dateRs = datePst.executeQuery();
+
+                if (dateRs.next()) {
+                  booking.setBookingDate(dateRs.getTimestamp("booking_date").toString());
+                }
+
+                dateRs.close();
+                datePst.close();
+                keys.close();
+                pst.close();
+                conn.close();
+
+                JOptionPane.showMessageDialog(this, "Package booked!\n\n" + new Invoice(booking).generateInvoice(),
+                        "Booking confirmed", JOptionPane.INFORMATION_MESSAGE);
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this, "Could not save your booking: " + ex.getMessage(),
+                        "Database error", JOptionPane.ERROR_MESSAGE);
+            }
+            } else if (e.getSource() == btnBack) {
             new dashboardGUI(userSes).setVisible(true);
             dispose();
         }
     }
 
-    private void bookPackage() {
-        int row = Table.getSelectedRow();
-        if (row < 0 || row >= show.size()) {
-            JOptionPane.showMessageDialog(this, "Select a package first before booking",
-                    "Error Message", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        TravelPackage p = show.get(row);
 
-        int confirm = JOptionPane.showConfirmDialog(this,
-                "Book package " + p.getName() + "\nPrice: PHP " + String.format("%,.2f", p.getPrice()) + "?",
-                "Confirm booking", JOptionPane.YES_NO_OPTION);
-        if (confirm != JOptionPane.YES_OPTION) {
-            return;
-        }
-
-        Booking booking = new Booking(userSes, null, null, p.getPackageId(), p.getPrice(),
-                "Package " + p.getPackageId() + ": " + p.getName() + ", " + p.getOrigin()
-                + " to " + p.getDestination() + ", Features: " + p.getFeatures());
-
-        Connection conn = MysqlConnect.ConnectDB();
-        if (conn == null) {
-            return;
-        }
-        try {
-            String sql = "INSERT INTO bookings (user_id, flight_id, hotel_id, package_id, total_price, description) "
-                    + "VALUES (?, ?, ?, ?, ?, ?)";
-            PreparedStatement pst = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-            pst.setString(1, booking.getUserId());
-            pst.setString(2, null);
-            pst.setString(3, null);
-            pst.setString(4, booking.getPackageId());
-            pst.setDouble(5, booking.getTotalPrice());
-            pst.setString(6, booking.getDescription());
-            pst.executeUpdate();
-
-            ResultSet keys = pst.getGeneratedKeys();
-
-            if (keys.next()) {
-             booking.setBookingId(keys.getInt(1));
-            }
-
-            String dateSql = "SELECT booking_date FROM bookings WHERE booking_id = ?";
-            PreparedStatement datePst = conn.prepareStatement(dateSql);
-            datePst.setInt(1, booking.getBookingId());
-
-            ResultSet dateRs = datePst.executeQuery();
-
-            if (dateRs.next()) {
-              booking.setBookingDate(dateRs.getTimestamp("booking_date").toString());
-            }
-
-            dateRs.close();
-            datePst.close();
-            keys.close();
-            pst.close();
-            conn.close();
-
-            JOptionPane.showMessageDialog(this, "Package booked!\n\n" + new Invoice(booking).generateInvoice(),
-                    "Booking confirmed", JOptionPane.INFORMATION_MESSAGE);
-        } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, "Could not save your booking: " + ex.getMessage(),
-                    "Database error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
 }

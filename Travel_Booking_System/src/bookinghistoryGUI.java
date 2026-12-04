@@ -118,223 +118,159 @@ public class bookinghistoryGUI extends JFrame implements ActionListener {
         btnitinerary.addActionListener(this);
         btndel.addActionListener(this);
         btnupdate.addActionListener(this);
-        setupListSelection();
         Design.apply(this);
-        refreshLists();
-    }
-    private void setupListSelection() {
 
-    flightList.addListSelectionListener(e -> {
-        if (!e.getValueIsAdjusting() && flightList.getSelectedValue() != null) {
-            hotelList.clearSelection();
-            packageList.clearSelection();
-        }
-    });
-
-    hotelList.addListSelectionListener(e -> {
-        if (!e.getValueIsAdjusting() && hotelList.getSelectedValue() != null) {
-            flightList.clearSelection();
-            packageList.clearSelection();
-        }
-    });
-
-    packageList.addListSelectionListener(e -> {
-        if (!e.getValueIsAdjusting() && packageList.getSelectedValue() != null) {
-            flightList.clearSelection();
-            hotelList.clearSelection();
-        }
-    });
-}   
-    private String formatBooking(Booking booking) {
-        return "#" + booking.getBookingId()
-            + " | " + booking.getDescription()
-            + " | Price: " + booking.getTotalPrice()
-            + " | Date: " + booking.getBookingDate();
-    }
-
-    private void refreshLists() {
+       
         bookings = bookingHistory.getBookings(userSes);
         flightModel.clear();
         hotelModel.clear();
         packageModel.clear();
-
         for (Booking booking : bookings) {
-
-        String bookingInfo = "#" + booking.getBookingId()
-            + " | " + booking.getDescription()
-            + " | Price: " + booking.getTotalPrice()
-            + " | Date: " + booking.getBookingDate();
-
-        if (booking.getPackageId() != null && !booking.getPackageId().isEmpty()) {
-        packageModel.addElement(bookingInfo);
-        } else if (booking.getHotelId() != null && !booking.getHotelId().isEmpty()) {
-        hotelModel.addElement(bookingInfo);
-        } else if (booking.getFlightId() != null && !booking.getFlightId().isEmpty()) {
-        flightModel.addElement(bookingInfo);
-    }
-        }
-    }
-
-    private Booking getSelectedBooking() {
-        String selectedValue = flightList.getSelectedValue();
-        if (selectedValue == null) selectedValue = hotelList.getSelectedValue();
-        if (selectedValue == null) selectedValue = packageList.getSelectedValue();
-        if (selectedValue == null) return null;
-
-        for (Booking booking : bookings) {
-            if (formatBooking(booking).equals(selectedValue)) return booking;
-        }
-        return null;
-    }
-
-    private void handleDeleteUpdate(ActionEvent e) {
-        if (e.getSource() != btndel && e.getSource() != btnupdate) return;
-
-        if (bookings.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "You don't have any booking records yet.");
-            return;
-        }
-
-        Booking selected = getSelectedBooking();
-        if (selected == null) {
-            JOptionPane.showMessageDialog(this, "Please select a booking first.");
-            return;
-        }
-
-        if (e.getSource() == btndel) {
-            int confirm = JOptionPane.showConfirmDialog(this,
-                    "Delete booking #" + selected.getBookingId() + "?",
-                    "Confirm Delete", JOptionPane.YES_NO_OPTION);
-            if (confirm != JOptionPane.YES_OPTION) return;
-
-            if (bookingHistory.deleteBooking(selected.getBookingId(), userSes)) {
-                refreshLists();
-                JOptionPane.showMessageDialog(this, "Booking deleted.");
-            } else {
-                JOptionPane.showMessageDialog(this, "Failed to delete booking.");
-            }
-        } else {
-            String newDesc = (String) JOptionPane.showInputDialog(this,
-                    "Edit booking description:", "Update Booking",
-                    JOptionPane.PLAIN_MESSAGE, null, null, selected.getDescription());
-            if (newDesc == null) return;
-            newDesc = newDesc.trim();
-            if (newDesc.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Description cannot be empty.");
-                return;
-            }
-
-            if (bookingHistory.updateDescription(selected.getBookingId(), userSes, newDesc)) {
-                refreshLists();
-                JOptionPane.showMessageDialog(this, "Booking updated.");
-            } else {
-                JOptionPane.showMessageDialog(this, "Failed to update booking.");
+            String bookingInfo = "#" + booking.getBookingId()
+                    + " | " + booking.getDescription()
+                    + " | Price: " + booking.getTotalPrice()
+                    + " | Date: " + booking.getBookingDate();
+            if (booking.getPackageId() != null && !booking.getPackageId().isEmpty()) {
+                packageModel.addElement(bookingInfo);
+            } else if (booking.getHotelId() != null && !booking.getHotelId().isEmpty()) {
+                hotelModel.addElement(bookingInfo);
+            } else if (booking.getFlightId() != null && !booking.getFlightId().isEmpty()) {
+                flightModel.addElement(bookingInfo);
             }
         }
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        handleDeleteUpdate(e);
-    
-            if (e.getSource() == btnback) {
+
+        if (e.getSource() == btnback) {
             new dashboardGUI(userSes).setVisible(true);
             dispose();
-        }
 
-        if (e.getSource() == btnview) {
-
-            if (bookings.isEmpty()) {
-        JOptionPane.showMessageDialog(this, "You don't have any booking records yet.");
-        return;
-        }
-
-         String selectedValue = null;
-
-        if (flightList.getSelectedValue() != null) {
-        selectedValue = flightList.getSelectedValue();
-        } else if (hotelList.getSelectedValue() != null) {
-        selectedValue = hotelList.getSelectedValue();
-        } else if (packageList.getSelectedValue() != null) {
-        selectedValue = packageList.getSelectedValue();
-        }
-
-        if (selectedValue == null) {
-        JOptionPane.showMessageDialog(this, "Please select a booking first.");
-        return;
-        }
-
-        Booking selectedBooking = null;
-
-        for (Booking booking : bookings) {
-
-        String bookingInfo = "#" + booking.getBookingId()
-                + " | " + booking.getDescription()
-                + " | Price: " + booking.getTotalPrice()
-                + " | Date: " + booking.getBookingDate();
-
-        if (bookingInfo.equals(selectedValue)) {
-            selectedBooking = booking;
-            break;
-        }
-        }
-
-        if (selectedBooking != null) {
-
-        Invoice invoice = new Invoice(selectedBooking);
-
-        JOptionPane.showMessageDialog(this, invoice.generateInvoice(), "Booking Invoice",JOptionPane.INFORMATION_MESSAGE
-        );
-    }
-        }
-                if (e.getSource() == btnitinerary) {
+        } else if (e.getSource() == btnview || e.getSource() == btnitinerary
+                || e.getSource() == btndel || e.getSource() == btnupdate) {
 
             if (bookings.isEmpty()) {
                 JOptionPane.showMessageDialog(this, "You don't have any booking records yet.");
                 return;
             }
 
+            
+            int picked = 0;
             String selectedValue = null;
-
             if (flightList.getSelectedValue() != null) {
                 selectedValue = flightList.getSelectedValue();
-            } else if (hotelList.getSelectedValue() != null) {
+                picked++;
+            }
+            if (hotelList.getSelectedValue() != null) {
                 selectedValue = hotelList.getSelectedValue();
-            } else if (packageList.getSelectedValue() != null) {
+                picked++;
+            }
+            if (packageList.getSelectedValue() != null) {
                 selectedValue = packageList.getSelectedValue();
+                picked++;
             }
 
-            if (selectedValue == null) {
+            if (picked == 0) {
                 JOptionPane.showMessageDialog(this, "Please select a booking first.");
+                return;
+            }
+            if (picked > 1) {
+                JOptionPane.showMessageDialog(this, "Please select only one booking at a time.");
                 return;
             }
 
             Booking selectedBooking = null;
-
             for (Booking booking : bookings) {
-
                 String bookingInfo = "#" + booking.getBookingId()
                         + " | " + booking.getDescription()
                         + " | Price: " + booking.getTotalPrice()
                         + " | Date: " + booking.getBookingDate();
-
                 if (bookingInfo.equals(selectedValue)) {
                     selectedBooking = booking;
                     break;
                 }
             }
+            if (selectedBooking == null) {
+                JOptionPane.showMessageDialog(this, "Please select a booking first.");
+                return;
+            }
 
-            if (selectedBooking != null) {
+            if (e.getSource() == btnview) {
+                Invoice invoice = new Invoice(selectedBooking);
+                JOptionPane.showMessageDialog(this, invoice.generateInvoice(),
+                        "Booking Invoice", JOptionPane.INFORMATION_MESSAGE);
 
+            } else if (e.getSource() == btnitinerary) {
                 Itinerary itinerary = new Itinerary(selectedBooking);
+                JOptionPane.showMessageDialog(this, itinerary.generateItinerary(),
+                        "Travel Itinerary", JOptionPane.INFORMATION_MESSAGE);
 
-                JOptionPane.showMessageDialog(
-                        this,
-                        itinerary.generateItinerary(),
-                        "Travel Itinerary",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
+            } else if (e.getSource() == btndel) {
+                int confirm = JOptionPane.showConfirmDialog(this,
+                        "Delete booking #" + selectedBooking.getBookingId() + "?",
+                        "Confirm Delete", JOptionPane.YES_NO_OPTION);
+                if (confirm != JOptionPane.YES_OPTION) {
+                    return;
+                }
+                if (bookingHistory.deleteBooking(selectedBooking.getBookingId(), userSes)) {
+                    bookings = bookingHistory.getBookings(userSes);
+                    flightModel.clear();
+                    hotelModel.clear();
+                    packageModel.clear();
+                    for (Booking booking : bookings) {
+                        String bookingInfo = "#" + booking.getBookingId()
+                                + " | " + booking.getDescription()
+                                + " | Price: " + booking.getTotalPrice()
+                                + " | Date: " + booking.getBookingDate();
+                        if (booking.getPackageId() != null && !booking.getPackageId().isEmpty()) {
+                            packageModel.addElement(bookingInfo);
+                        } else if (booking.getHotelId() != null && !booking.getHotelId().isEmpty()) {
+                            hotelModel.addElement(bookingInfo);
+                        } else if (booking.getFlightId() != null && !booking.getFlightId().isEmpty()) {
+                            flightModel.addElement(bookingInfo);
+                        }
+                    }
+                    JOptionPane.showMessageDialog(this, "Booking deleted.");
+                } else {
+                    JOptionPane.showMessageDialog(this, "Failed to delete booking.");
+                }
+
+            } else {
+                String newDesc = (String) JOptionPane.showInputDialog(this,
+                        "Edit booking description:", "Update Booking",
+                        JOptionPane.PLAIN_MESSAGE, null, null, selectedBooking.getDescription());
+                if (newDesc == null) {
+                    return;
+                }
+                newDesc = newDesc.trim();
+                if (newDesc.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "Description cannot be empty.");
+                    return;
+                }
+                if (bookingHistory.updateDescription(selectedBooking.getBookingId(), userSes, newDesc)) {
+                    bookings = bookingHistory.getBookings(userSes);
+                    flightModel.clear();
+                    hotelModel.clear();
+                    packageModel.clear();
+                    for (Booking booking : bookings) {
+                        String bookingInfo = "#" + booking.getBookingId()
+                                + " | " + booking.getDescription()
+                                + " | Price: " + booking.getTotalPrice()
+                                + " | Date: " + booking.getBookingDate();
+                        if (booking.getPackageId() != null && !booking.getPackageId().isEmpty()) {
+                            packageModel.addElement(bookingInfo);
+                        } else if (booking.getHotelId() != null && !booking.getHotelId().isEmpty()) {
+                            hotelModel.addElement(bookingInfo);
+                        } else if (booking.getFlightId() != null && !booking.getFlightId().isEmpty()) {
+                            flightModel.addElement(bookingInfo);
+                        }
+                    }
+                    JOptionPane.showMessageDialog(this, "Booking updated.");
+                } else {
+                    JOptionPane.showMessageDialog(this, "Failed to update booking.");
+                }
             }
         }
-        }
     }
+}

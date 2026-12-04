@@ -82,7 +82,9 @@ public class addHotelGUI extends JFrame implements ActionListener {
 
         btnadd = new JButton("Add Hotel");
         btnadd.setBounds(665, 193, 125, 36);
-        stylePrimaryButton(btnadd);
+        btnadd.setBackground(skyBlue);
+        btnadd.setFocusPainted(false);
+        btnadd.setFont(new Font("Arial", Font.BOLD, 13));
         add(btnadd);
 
         btnclear = new JButton("Clear Fields");
@@ -95,13 +97,9 @@ public class addHotelGUI extends JFrame implements ActionListener {
         add(listTitle);
 
         Model = new DefaultTableModel(
-                new String[]{"Hotel ID", "Hotel Name", "Location", "Rating", "Price per Night (PHP)"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+                new String[]{"Hotel ID", "Hotel Name", "Location", "Rating", "Price per Night (PHP)"}, 0);
         Table = new JTable(Model);
+        Table.setDefaultEditor(Object.class, null);   // cells are read-only
         Table.setRowHeight(26);
         Table.getTableHeader().setReorderingAllowed(false);
         JScrollPane scroll = new JScrollPane(Table);
@@ -117,99 +115,25 @@ public class addHotelGUI extends JFrame implements ActionListener {
         btnback.addActionListener(this);
         btnrefresh.addActionListener(this);
 
-        loadHotels();
-    }
-
-    private void stylePrimaryButton(JButton button) {
-        button.setBackground(skyBlue);
-        button.setFocusPainted(false);
-        button.setFont(new Font("Arial", Font.BOLD, 13));
-    }
-
-    private void loadHotels() {
+       
         Model.setRowCount(0);
-        String sql = "SELECT HotelId, Name, Location, Rating, PricePerNight FROM hotelsdb ORDER BY HotelId";
-
-        try (Connection conn = MysqlConnect.ConnectDB()) {
-            if (conn == null) return;
-            try (PreparedStatement pst = conn.prepareStatement(sql);
-                 ResultSet rs = pst.executeQuery()) {
-                while (rs.next()) {
-                    Model.addRow(new Object[]{rs.getString("HotelId"), rs.getString("Name"),
-                        rs.getString("Location"), rs.getDouble("Rating"),
-                        String.format("%,.2f", rs.getDouble("PricePerNight"))});
+        Connection loadConn = MysqlConnect.ConnectDB();
+        if (loadConn != null) {
+            try {
+                PreparedStatement loadPst = loadConn.prepareStatement(
+                        "SELECT HotelId, Name, Location, Rating, PricePerNight FROM hotelsdb ORDER BY HotelId");
+                ResultSet loadRs = loadPst.executeQuery();
+                while (loadRs.next()) {
+                    Model.addRow(new Object[]{loadRs.getString("HotelId"), loadRs.getString("Name"),
+                        loadRs.getString("Location"), loadRs.getDouble("Rating"),
+                        String.format("%,.2f", loadRs.getDouble("PricePerNight"))});
                 }
+                loadConn.close();
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this, "Could not load hotels: " + ex.getMessage(),
+                        "Database error", JOptionPane.ERROR_MESSAGE);
             }
-        } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, "Could not load hotels: " + ex.getMessage(),
-                    "Database error", JOptionPane.ERROR_MESSAGE);
         }
-    }
-
-    private void addHotel() {
-        String id = txtid.getText().trim();
-        String name = txtname.getText().trim();
-        String location = txtlocation.getText().trim();
-        String ratingText = txtrating.getText().trim();
-        String priceText = txtprice.getText().trim().replace(",", "");
-
-        if (id.isEmpty() || name.isEmpty() || location.isEmpty()
-                || ratingText.isEmpty() || priceText.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please complete all hotel details.",
-                    "Missing information", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        double rating;
-        double price;
-        try {
-            rating = Double.parseDouble(ratingText);
-            price = Double.parseDouble(priceText);
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Rating and price must be numbers.",
-                    "Invalid input", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (rating < 0 || rating > 5) {
-            JOptionPane.showMessageDialog(this, "Rating must be between 0 and 5.",
-                    "Invalid rating", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (price <= 0) {
-            JOptionPane.showMessageDialog(this, "Price per night must be greater than zero.",
-                    "Invalid price", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        String sql = "INSERT INTO hotelsdb (HotelId, Name, Location, Rating, PricePerNight) VALUES (?, ?, ?, ?, ?)";
-        try (Connection conn = MysqlConnect.ConnectDB()) {
-            if (conn == null) return;
-            try (PreparedStatement pst = conn.prepareStatement(sql)) {
-                pst.setString(1, id);
-                pst.setString(2, name);
-                pst.setString(3, location);
-                pst.setDouble(4, rating);
-                pst.setDouble(5, price);
-                pst.executeUpdate();
-            }
-            JOptionPane.showMessageDialog(this, "Hotel added successfully.",
-                    "Success", JOptionPane.INFORMATION_MESSAGE);
-            clearFields();
-            loadHotels();
-        } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this,
-                    "Could not add hotel. Make sure the Hotel ID is unique.\n" + ex.getMessage(),
-                    "Database error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private void clearFields() {
-        txtid.setText("");
-        txtname.setText("");
-        txtlocation.setText("");
-        txtrating.setText("");
-        txtprice.setText("");
-        txtid.requestFocus();
     }
 
     @Override
@@ -218,11 +142,111 @@ public class addHotelGUI extends JFrame implements ActionListener {
             new dashboardGUI(userSes).setVisible(true);
             dispose();
         } else if (e.getSource() == btnadd) {
-            addHotel();
+            String id = txtid.getText().trim();
+            String name = txtname.getText().trim();
+            String location = txtlocation.getText().trim();
+            String ratingText = txtrating.getText().trim();
+            String priceText = txtprice.getText().trim().replace(",", "");
+
+            if (id.isEmpty() || name.isEmpty() || location.isEmpty()
+                    || ratingText.isEmpty() || priceText.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Please complete all hotel details.",
+                        "Missing information", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            double rating;
+            double price;
+            try {
+                rating = Double.parseDouble(ratingText);
+                price = Double.parseDouble(priceText);
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Rating and price must be numbers.",
+                        "Invalid input", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            if (rating < 0 || rating > 5) {
+                JOptionPane.showMessageDialog(this, "Rating must be between 0 and 5.",
+                        "Invalid rating", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            if (price <= 0) {
+                JOptionPane.showMessageDialog(this, "Price per night must be greater than zero.",
+                        "Invalid price", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            String sql = "INSERT INTO hotelsdb (HotelId, Name, Location, Rating, PricePerNight) VALUES (?, ?, ?, ?, ?)";
+            Connection conn = MysqlConnect.ConnectDB();
+            if (conn == null) {
+                return;
+            }
+            try {
+                PreparedStatement pst = conn.prepareStatement(sql);
+                pst.setString(1, id);
+                pst.setString(2, name);
+                pst.setString(3, location);
+                pst.setDouble(4, rating);
+                pst.setDouble(5, price);
+                pst.executeUpdate();
+                conn.close();
+                JOptionPane.showMessageDialog(this, "Hotel added successfully.",
+                        "Success", JOptionPane.INFORMATION_MESSAGE);
+                txtid.setText("");
+                txtname.setText("");
+                txtlocation.setText("");
+                txtrating.setText("");
+                txtprice.setText("");
+                txtid.requestFocus();
+                Model.setRowCount(0);
+                Connection loadConn = MysqlConnect.ConnectDB();
+                if (loadConn != null) {
+                    try {
+                        PreparedStatement loadPst = loadConn.prepareStatement(
+                                "SELECT HotelId, Name, Location, Rating, PricePerNight FROM hotelsdb ORDER BY HotelId");
+                        ResultSet loadRs = loadPst.executeQuery();
+                        while (loadRs.next()) {
+                            Model.addRow(new Object[]{loadRs.getString("HotelId"), loadRs.getString("Name"),
+                                loadRs.getString("Location"), loadRs.getDouble("Rating"),
+                                String.format("%,.2f", loadRs.getDouble("PricePerNight"))});
+                        }
+                        loadConn.close();
+                    } catch (SQLException ex) {
+                        JOptionPane.showMessageDialog(this, "Could not load hotels: " + ex.getMessage(),
+                                "Database error", JOptionPane.ERROR_MESSAGE);
+                    }
+                }
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this,
+                        "Could not add hotel. Make sure the Hotel ID is unique.\n" + ex.getMessage(),
+                        "Database error", JOptionPane.ERROR_MESSAGE);
+            }
         } else if (e.getSource() == btnclear) {
-            clearFields();
+            txtid.setText("");
+            txtname.setText("");
+            txtlocation.setText("");
+            txtrating.setText("");
+            txtprice.setText("");
+            txtid.requestFocus();
         } else if (e.getSource() == btnrefresh) {
-            loadHotels();
+            Model.setRowCount(0);
+            Connection loadConn = MysqlConnect.ConnectDB();
+            if (loadConn != null) {
+                try {
+                    PreparedStatement loadPst = loadConn.prepareStatement(
+                            "SELECT HotelId, Name, Location, Rating, PricePerNight FROM hotelsdb ORDER BY HotelId");
+                    ResultSet loadRs = loadPst.executeQuery();
+                    while (loadRs.next()) {
+                        Model.addRow(new Object[]{loadRs.getString("HotelId"), loadRs.getString("Name"),
+                            loadRs.getString("Location"), loadRs.getDouble("Rating"),
+                            String.format("%,.2f", loadRs.getDouble("PricePerNight"))});
+                    }
+                    loadConn.close();
+                } catch (SQLException ex) {
+                    JOptionPane.showMessageDialog(this, "Could not load hotels: " + ex.getMessage(),
+                            "Database error", JOptionPane.ERROR_MESSAGE);
+                }
+            }
         }
     }
 }

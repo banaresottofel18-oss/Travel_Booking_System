@@ -113,44 +113,25 @@ public class AddPackageGUI extends JFrame implements ActionListener {
         return;
 }
 
-loadPackages();
-    }
-
-    private void loadPackages() {
         Model.setRowCount(0);
-
-        Connection conn = MysqlConnect.ConnectDB();
-
-        if (conn == null) {
-            JOptionPane.showMessageDialog(this,
-                "Database connection failed!");
-            return;
-        }
-
-        try {
-            String sql = "SELECT PackageId, Name, Origin, Destination, Price, Features FROM packagesdb";
-
-            PreparedStatement pst = conn.prepareStatement(sql);
-            ResultSet rs = pst.executeQuery();
-
-            while (rs.next()) {
-                Model.addRow(new Object[]{
-                    rs.getString("PackageId"),
-                    rs.getString("Name"),
-                    rs.getString("Origin"),
-                    rs.getString("Destination"),
-                    rs.getString("Price"),
-                    rs.getString("Features")
-                });
+        Connection loadConn = MysqlConnect.ConnectDB();
+        if (loadConn == null) {
+            JOptionPane.showMessageDialog(this, "Database connection failed!");
+        } else {
+            try {
+                PreparedStatement loadPst = loadConn.prepareStatement(
+                        "SELECT PackageId, Name, Origin, Destination, Price, Features FROM packagesdb");
+                ResultSet loadRs = loadPst.executeQuery();
+                while (loadRs.next()) {
+                    Model.addRow(new Object[]{
+                        loadRs.getString("PackageId"), loadRs.getString("Name"),
+                        loadRs.getString("Origin"), loadRs.getString("Destination"),
+                        loadRs.getString("Price"), loadRs.getString("Features")});
+                }
+                loadConn.close();
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this, "Could not load packages: " + ex.getMessage());
             }
-
-            rs.close();
-            pst.close();
-            conn.close();
-
-        } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this,
-                "Could not load packages: " + ex.getMessage());
         }
     }
 
@@ -242,7 +223,26 @@ loadPackages();
                     txtprice.setText("");
                     txtfeatures.setText("");
 
-                    loadPackages();
+                    Model.setRowCount(0);
+                    Connection loadConn = MysqlConnect.ConnectDB();
+                    if (loadConn == null) {
+                        JOptionPane.showMessageDialog(this, "Database connection failed!");
+                    } else {
+                        try {
+                            PreparedStatement loadPst = loadConn.prepareStatement(
+                                    "SELECT PackageId, Name, Origin, Destination, Price, Features FROM packagesdb");
+                            ResultSet loadRs = loadPst.executeQuery();
+                            while (loadRs.next()) {
+                                Model.addRow(new Object[]{
+                                    loadRs.getString("PackageId"), loadRs.getString("Name"),
+                                    loadRs.getString("Origin"), loadRs.getString("Destination"),
+                                    loadRs.getString("Price"), loadRs.getString("Features")});
+                            }
+                            loadConn.close();
+                        } catch (SQLException ex) {
+                            JOptionPane.showMessageDialog(this, "Could not load packages: " + ex.getMessage());
+                        }
+                    }
                 }
 
             } catch (SQLException ex) {
