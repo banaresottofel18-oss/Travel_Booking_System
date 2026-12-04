@@ -177,7 +177,7 @@ public class addFlightGUI extends JFrame implements ActionListener {
             try {
                 depDate = LocalDate.parse(txtdep.getText().trim());  
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Departure date must look like 2026-12-25 (YYYY-MM-DD)",
+                JOptionPane.showMessageDialog(this, "Departure date must look like 2026-12-09 (YYYY-MM-DD)",
                         "Error Message", JOptionPane.ERROR_MESSAGE);
                 return;
             }

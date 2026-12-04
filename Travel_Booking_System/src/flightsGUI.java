@@ -7,7 +7,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Time;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.LinkedList;
@@ -146,7 +145,7 @@ public class flightsGUI extends JFrame implements ActionListener{
                     depDate = LocalDate.parse(depText); 
                 }
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Departure date must look like 2026-12-25 (YYYY-MM-DD)",
+                JOptionPane.showMessageDialog(this, "Departure date must look like 2026-12-09 (YYYY-MM-DD)",
                         "Error Message", JOptionPane.ERROR_MESSAGE);
                 return;
             }
@@ -182,9 +181,9 @@ public class flightsGUI extends JFrame implements ActionListener{
                 flightTree tree = new flightTree();
                 while (rs.next()) {
                     LocalTime time = null;
-                    Time t = rs.getTime("DepartureTime");
-                    if (t != null) {
-                        time = t.toLocalTime();
+                    String t = rs.getString("DepartureTime");
+                    if (t != null && !t.trim().isEmpty()) {
+                        time = LocalTime.parse(t.trim());
                     }
                     tree.add(new Flight(rs.getString("FlightId"), rs.getString("Departure"),
                             rs.getString("Arrival"), rs.getDouble("Price"),
