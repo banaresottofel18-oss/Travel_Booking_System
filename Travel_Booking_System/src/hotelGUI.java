@@ -38,12 +38,12 @@ public class hotelGUI extends JFrame implements ActionListener {
         setSize(1000, 1000);
         setLocationRelativeTo(null);
 
-        btnBack = new JButton("Back to Dashboard");
-        btnBack.setBounds(35, 30, 155, 35);
+        btnBack = new JButton("Back");
+        btnBack.setBounds(35, 30, 90, 35);
         add(btnBack);
 
-        title = new JLabel("Find and Book Hotels");
-        title.setBounds(355, 30, 350, 45);
+        title = new JLabel(" Book your Hotel!");
+        title.setBounds(350, 40, 300, 50);
         title.setFont(new Font("Arial", Font.BOLD, 25));
         add(title);
 
@@ -90,7 +90,6 @@ public class hotelGUI extends JFrame implements ActionListener {
 
         btnSearch = new JButton("Search Hotels");
         btnSearch.setBounds(320, 238, 145, 38);
-        stylePrimaryButton(btnSearch);
         add(btnSearch);
 
         btnClear = new JButton("Clear Details");
@@ -132,7 +131,6 @@ public class hotelGUI extends JFrame implements ActionListener {
 
         btnBookHotel = new JButton("Book Selected Hotel");
         btnBookHotel.setBounds(735, 795, 195, 40);
-        stylePrimaryButton(btnBookHotel);
         add(btnBookHotel);
 
         btnSearch.addActionListener(this);
@@ -140,13 +138,9 @@ public class hotelGUI extends JFrame implements ActionListener {
         btnBookHotel.addActionListener(this);
         btnBack.addActionListener(this);
         btnRefresh.addActionListener(this);
+        Design.apply(this);
     }
 
-    private void stylePrimaryButton(JButton button) {
-        button.setBackground(skyBlue);
-        button.setFocusPainted(false);
-        button.setFont(new Font("Arial", Font.BOLD, 13));
-    }
 
     private void loadLocations() {
 

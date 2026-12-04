@@ -75,7 +75,7 @@ public class loginGUI extends JFrame implements ActionListener {
         btnclear.addActionListener(this);
         add(btnclear);
         
-        btncacc = new JButton("Create New  Acc");
+        btncacc = new JButton("Create New Account");
         btncacc.setBounds(160, 290, 150, 25);
         btncacc.addActionListener(this);
         add(btncacc);

@@ -24,7 +24,7 @@ public class AddPackageGUI extends JFrame implements ActionListener {
         setTitle("Travel Booking System - Add Package");
         setLayout(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1000, 850);
+        setSize(1000, 1000);
         setLocationRelativeTo(null);
 
         title = new JLabel("Add Package");
